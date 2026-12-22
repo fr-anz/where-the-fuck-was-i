@@ -4,7 +4,7 @@
 - **Event:** Build Break
 - **What it does:** Local-first developer quicksave desktop app (Tauri and SQLite) that captures workspace context and shares reviewed live handoffs through Convex.
 - **Live app:** not deployed
-- **Repo:** none
+- **Repo:** https://github.com/fr-anz/where-the-fuck-was-i
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** none
@@ -39,5 +39,5 @@ Added the desktop share preview and publish/update/revoke flow enforcing strict 
 ### 2026-12-22 - a7fd94a
 Created the brand kit and rebuilt the desktop and web interfaces into a minimal native layout with a compact slot sidebar, top toolbar, on-demand drawers, and a unified dark code/test frame (`docs/BrandKit.md`, `packages/shared/tokens.css`, `apps/desktop/main.tsx`, `apps/desktop/style.css`, `apps/web/main.tsx`, `apps/web/style.css`).
 
-### 2026-12-22 - working tree
+### 2026-12-22 - 6accc8b
 Added Day 4 failure-mode and privacy isolation tests covering excluded private phrases, Daytona timeout/retry, failed AssemblyAI transcription, missing repo/editor, and stale lines (`packages/shared/handoff-auth.test.ts`, `packages/shared/daytona.test.ts`, `packages/shared/assemblyai.test.ts`, `apps/desktop/state.test.ts`, `apps/desktop/src-tauri/tests/local.rs`). Added Escape drawer dismissal, live relative timestamps, minimal empty states, Linux release binary and `.deb` packaging (`apps/desktop/src-tauri/tauri.conf.json`, `package.json`), and setup/privacy documentation (`README.md`).
