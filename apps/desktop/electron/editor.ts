@@ -10,7 +10,7 @@ import {
 	resolve,
 } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { location, type Slot } from "@spot/shared";
+import { location, type Slot } from "@where-the-fuck-was-i/shared";
 import { localFile, storedPath, toplevel } from "./git";
 
 const data = process.env.XDG_DATA_HOME;

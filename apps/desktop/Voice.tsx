@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { Mic, Square, Check } from "lucide-react";
-import type { Slot } from "@spot/shared";
+import type { Slot } from "@where-the-fuck-was-i/shared";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import { useEffect, useState, useRef } from "react";

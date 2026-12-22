@@ -22,11 +22,11 @@ import {
 	location,
 	type Slot,
 	slot,
-} from "@spot/shared";
+} from "@where-the-fuck-was-i/shared";
 import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Share } from "./Share";
-import "@spot/shared/tokens.css";
+import "@where-the-fuck-was-i/shared/tokens.css";
 import "./style.css";
 import { useLayoutEffect, useRef } from "react";
 import { age, applyReview, noteDraft, quicksaveGate } from "./state";

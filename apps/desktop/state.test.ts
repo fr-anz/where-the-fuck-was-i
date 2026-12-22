@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { transcribeClip } from "../../convex/assemblyai";
 import { it, expect } from "vitest";
-import { slot } from "@spot/shared";
+import { slot } from "@where-the-fuck-was-i/shared";
 import { age, applyReview, noteDraft, quicksaveGate, reconcile } from "./state";
 
 it("blocks shortcut bursts and overlapping saves, then unlocks", async () => {

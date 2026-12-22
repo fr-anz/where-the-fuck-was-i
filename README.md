@@ -1,4 +1,4 @@
-# Hold My Spot
+# Where The Fuck Was I?
 
 Save your next move, Git state and file location in a local Electron app for Linux, macOS and Windows. Resume in your preferred editor after an interruption, or share a reviewed note and a runnable checkout demo with someone in a browser.
 
@@ -39,7 +39,7 @@ The 660×420 window stays compact on tiling desktops. While the app is running, 
 
 If window access fails, you can still save a note or enter a project manually.
 
-`pnpm desktop:build` compiles the renderer into `apps/desktop/dist/` and the Electron main process, preload and worker into `apps/desktop/dist-electron/`. Run the built app with `pnpm --filter @spot/desktop start` from the repository root. The build requires the installed workspace dependencies.
+`pnpm desktop:build` compiles the renderer into `apps/desktop/dist/` and the Electron main process, preload and worker into `apps/desktop/dist-electron/`. Run the built app with `pnpm --filter @where-the-fuck-was-i/desktop start` from the repository root. The build requires the installed workspace dependencies.
 
 ### Optional niri configuration
 
@@ -47,7 +47,7 @@ To force floating even with custom tiling defaults, add this rule to `~/.config/
 
 ```kdl
 window-rule {
-    match app-id="^hold-my-spot$"
+    match app-id="^where-the-fuck-was-i$"
     open-floating true
 }
 ```
@@ -56,7 +56,7 @@ Add this binding to `~/.config/niri/config.kdl` (uses `jq`). Replace `/path/to/r
 
 ```kdl
 binds {
-    Mod+Shift+S { spawn-sh r#"id=$(niri msg -j windows | jq -r 'first(.[] | select(.title == "Hold My Spot") | .id) // empty'); if [ -n "$id" ]; then niri msg action focus-window --id "$id"; else pnpm --dir /path/to/repo --filter @spot/desktop start; fi"#; }
+    Mod+Shift+S { spawn-sh r#"id=$(niri msg -j windows | jq -r 'first(.[] | select(.title == "Where The Fuck Was I?") | .id) // empty'); if [ -n "$id" ]; then niri msg action focus-window --id "$id"; else pnpm --dir /path/to/repo --filter @where-the-fuck-was-i/desktop start; fi"#; }
 }
 ```
 

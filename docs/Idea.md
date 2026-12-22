@@ -1,6 +1,6 @@
 # WHERE THE FUCK WAS I?
 
-*Hold My Spot · Save your place before an interruption. Load it when you get back.*
+*Where The Fuck Was I? · Save your place before an interruption. Load it when you get back.*
 
 You’re debugging something, you’ve finally narrowed it down, and someone says “got a minute?” Thirty minutes later you remember which file was open. You’ve forgotten what you were about to try.
 

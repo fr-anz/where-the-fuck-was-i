@@ -185,7 +185,7 @@ importers:
 
   .:
     dependencies:
-      '@spot/shared':
+      '@where-the-fuck-was-i/shared':
         specifier: workspace:*
         version: link:packages/shared
       convex:
@@ -210,7 +210,7 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@spot/shared':
+      '@where-the-fuck-was-i/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       convex:
@@ -247,7 +247,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@spot/shared':
+      '@where-the-fuck-was-i/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       convex:

@@ -1,4 +1,4 @@
-import type { Slot } from "@spot/shared";
+import type { Slot } from "@where-the-fuck-was-i/shared";
 
 export function quicksaveGate() {
 	let last = -Infinity;

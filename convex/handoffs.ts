@@ -1,4 +1,4 @@
-import { handoff } from "@spot/shared";
+import { handoff } from "@where-the-fuck-was-i/shared";
 import {
 	type DataModelFromSchemaDefinition,
 	type GenericQueryCtx,

@@ -1,6 +1,6 @@
 # Hackathon log
 
-- **Project:** Hold My Spot
+- **Project:** Where The Fuck Was I?
 - **Event:** Build Break
 - **What it does:** Local-first developer quicksave desktop app (Electron and SQLite) that captures workspace context and shares reviewed live handoffs through Convex.
 - **Live app:** not deployed
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-22T10:21:31Z
-- **Last updated:** 2026-12-22T12:42:55Z
+- **Last updated:** 2026-12-22T12:51:35Z
 
 ## Partner evidence
 
@@ -42,5 +42,8 @@ Created the brand kit and rebuilt the desktop and web interfaces into a minimal 
 ### 2026-12-22 - 6accc8b
 Added Day 4 failure-mode and privacy isolation tests covering excluded private phrases, Daytona timeout/retry, failed AssemblyAI transcription, missing repo/editor, and stale lines (`packages/shared/handoff-auth.test.ts`, `packages/shared/daytona.test.ts`, `packages/shared/assemblyai.test.ts`, `apps/desktop/state.test.ts`, `apps/desktop/src-tauri/tests/local.rs`). Added Escape drawer dismissal, live relative timestamps, minimal empty states, Linux release binary and `.deb` packaging (`apps/desktop/src-tauri/tauri.conf.json`, `package.json`), and setup/privacy documentation (`README.md`).
 
-### 2026-12-22 - working tree
+### 2026-12-22 - 134f27d
 Migrated the desktop app from Tauri/Rust to Electron 45 with TypeScript and Node built-in `node:sqlite`, porting SQLite persistence, Git/SHA-256 drift inspection, worktree-filtered Entire CLI lookup, and all backend integration tests (`apps/desktop/electron/db.ts`, `apps/desktop/electron/git.ts`, `apps/desktop/electron/entire.ts`, `apps/desktop/electron/main.ts`, `apps/desktop/electron/local.test.ts`). Added cross-platform desktop window capture and Resume across Linux (`niri`/`hyprctl`/`wmctrl`), macOS (`osascript`/`open -a`), and Windows (PowerShell), editor-agnostic file opening (`$VISUAL`/`$EDITOR` and `shell.openPath`), and native OS folder/file pickers (`apps/desktop/electron/desktop.ts`, `apps/desktop/electron/editor.ts`, `apps/desktop/electron/main.ts`). Rebuilt desktop and web into a compact floating `660×420` utility layout with `lucide-react` icons, live slot filtering, and a fixed bottom action bar (`apps/desktop/main.tsx`, `apps/desktop/style.css`, `apps/web/main.tsx`, `apps/web/style.css`), fixed Vite shared CSS loading (`packages/shared/package.json`), and simplified CI to pure Node/pnpm (`.github/workflows/ci.yml`).
+
+### 2026-12-22 - working tree
+Renamed the project, workspace packages, Electron app metadata, web branding, tests, and documentation to `where-the-fuck-was-i` / **Where The Fuck Was I?** (`package.json`, `apps/desktop/electron/main.ts`, `apps/web/main.tsx`, `README.md`, `decisions.md`).

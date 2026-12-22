@@ -1,5 +1,5 @@
 import { RefreshCw, ExternalLink } from "lucide-react";
-import type { Slot } from "@spot/shared";
+import type { Slot } from "@where-the-fuck-was-i/shared";
 import { useState, useEffect } from "react";
 
 import type { Inspection } from "./electron/git";
