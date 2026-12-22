@@ -198,6 +198,9 @@ importers:
       '@types/node':
         specifier: ^24
         version: 24.19.5
+      convex-test:
+        specifier: ^0.0.76
+        version: 0.0.76(convex@1.52.0(react@19.3.1))
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -745,6 +748,11 @@ packages:
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
+
+  convex-test@0.0.76:
+    resolution: {integrity: sha512-I0btEK1YAdqUMm056EEJOQk5IMmQvWlOg5jvPH7Q/yuw0M0RNQSmS+14s8VpAy5Lt3Ww9xUwt9JZtS7b6oAvPQ==}
+    peerDependencies:
+      convex: ^1.46.0
 
   convex@1.52.0:
     resolution: {integrity: sha512-2EXZvzLKsXIXqe9nA+1P51aDBw4E1pKIaR6MxrkwVQyqcXpei/6xY804Js60smYjX+bregNbL3LN64OQWyHuHw==}
@@ -1366,6 +1374,10 @@ snapshots:
   chai@6.3.0: {}
 
   convert-source-map@2.0.0: {}
+
+  convex-test@0.0.76(convex@1.52.0(react@19.3.1)):
+    dependencies:
+      convex: 1.52.0(react@19.3.1)
 
   convex@1.52.0(react@19.3.1):
     dependencies:

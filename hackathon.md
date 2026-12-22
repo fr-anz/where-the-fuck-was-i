@@ -8,16 +8,17 @@
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** none
-- **Partner stack:** convex, assemblyai, entire
-- **Convex features:** schema, tables, indexes, queries, mutations, actions, realtime queries
+- **Partner stack:** convex, daytona, assemblyai, entire
+- **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, realtime queries
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-22T10:21:31Z
-- **Last updated:** 2026-12-22T10:44:25Z
+- **Last updated:** 2026-12-22T10:57:23Z
 
 ## Partner evidence
 
-- **Convex:** schema, indexes, handoff queries and mutations, server-side transcription action, internal cloud launch stub, and a realtime recipient viewer (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`)
+- **Convex:** schema, indexes, capability-token handoff queries and mutations, server-side AssemblyAI and Daytona actions, scheduled expiry/revocation cleanup, and a realtime browser handoff UI (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`, `apps/desktop/Share.tsx`)
+- **Daytona:** server-side sandbox launch, pinned checkout demo test run, in-browser `src/cart.ts` edit/rerun, and revocation/expiry cleanup via `DAYTONA_API_KEY` (`convex/daytona.ts`, `convex/providers.ts`, `apps/web/main.tsx`)
 - **AssemblyAI:** opt-in server-side voice clip upload and transcription polling via `ASSEMBLYAI_API_KEY` (`convex/assemblyai.ts`, `convex/providers.ts`, `apps/desktop/Voice.tsx`)
 - **Entire:** optional local CLI session list/info lookup with canonical worktree matching, exchange selection, and local **Previously on…** clue persistence in the desktop app (`apps/desktop/src-tauri/src/entire.rs`, `apps/desktop/src-tauri/src/main.rs`, `apps/desktop/main.tsx`)
 
@@ -29,5 +30,8 @@ Scaffolded the pnpm workspace with a Tauri v2 desktop app, a read-only browser h
 ### 2026-12-22 - 3fc4559
 Added read-only Zed SQLite active workspace/file/cursor-line capture and `zeditor` resume, plus worktree-filtered Entire session listing, session info exchange selection, and **Previously on…** local clue persistence in the desktop UI (`apps/desktop/src-tauri/src/editor.rs`, `apps/desktop/src-tauri/src/entire.rs`, `apps/desktop/src-tauri/src/main.rs`, `apps/desktop/main.tsx`, `packages/shared/index.ts`). Added the zero-dependency checkout rounding demo reproducing the one-cent mismatch (`334 !== 335`) at `demo-checkout/src/cart.ts:12` (`demo-checkout/test/cart.test.ts`), verified by real Rust and Vitest integration tests (`apps/desktop/src-tauri/tests/local.rs`, `packages/shared/demo.test.ts`).
 
-### 2026-12-22 - working tree
+### 2026-12-22 - 1885c60
 Added slot renaming, duplicate-shortcut debounce, and a Next-Move-first save menu (`apps/desktop/main.tsx`, `apps/desktop/state.ts`, `apps/desktop/state.test.ts`). Added local push-to-talk recording with pre-record upload consent, local playback, opt-in server-side AssemblyAI v2 transcription through Convex (`convex/assemblyai.ts`, `convex/providers.ts`, `apps/desktop/Voice.tsx`), and edit-preserving transcript review bound to the original slot. Added read-only workspace drift inspection comparing branch, HEAD, uncommitted files, and SHA-256 fingerprints with stale-line detection and an in-project file picker for moved files (`apps/desktop/src-tauri/src/git.rs`, `apps/desktop/Workspace.tsx`, `apps/desktop/src-tauri/tests/local.rs`).
+
+### 2026-12-22 - working tree
+Added the desktop share preview and publish/update/revoke flow enforcing strict `@spot/shared` privacy validation (`apps/desktop/Share.tsx`, `apps/desktop/main.tsx`). Upgraded Convex handoffs with SHA-256-hashed owner and claimant capability tokens, live two-window claim/return/update/revoke, streamed cloud launch status, and scheduled sandbox cleanup on expiry or revocation (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`). Wired server-side Daytona sandbox orchestration pinned to `DEMO_REPO_URL` and `DEMO_REVISION` with in-browser `src/cart.ts` editing, test reruns, and post-revocation cleanup (`convex/daytona.ts`), plus `.env.example` and real local HTTP/Git/Node tests (`packages/shared/daytona.test.ts`, `packages/shared/handoff-auth.test.ts`). Convex features: schema, tables, indexes, queries, mutations, actions, scheduled functions, realtime queries.

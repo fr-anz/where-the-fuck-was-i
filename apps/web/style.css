@@ -1,0 +1,20 @@
+:root{font:16px/1.55 system-ui;color:#edf1ec;background:#14191a;color-scheme:dark}
+main{max-width:800px;margin:auto;padding:clamp(14px,4vw,48px);overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid #414a48}
+strong{margin-right:auto}
+span,mark,code{padding:4px 8px;border-radius:5px;background:#303a38;display:inline-block;margin:3px 4px 3px 0}
+span,mark,.pass,h2{color:#caf982}
+time,small{color:#becac4}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.04em}
+section{padding:clamp(14px,3vw,28px);background:#202729;border:1px solid #374241;border-radius:16px;margin:20px 0}
+h2,time,label,span{font:600 13px monospace;letter-spacing:.06em;text-transform:uppercase}
+h2{margin:0}
+.move{font-size:1.35rem;margin-top:8px}
+aside,blockquote{margin:20px 0;border-left:3px solid #caf982;padding:10px 16px;background:#27312d}
+button{display:block;font:inherit;font-weight:700;background:#caf982;color:#172213;padding:11px 18px;border:0;border-radius:8px;cursor:pointer;margin-top:16px}
+button:disabled{opacity:.5;cursor:default}
+button:hover:enabled{background:#e1ffb6}
+textarea,pre{box-sizing:border-box;width:100%;background:#101415;color:#e9f1ed;border:1px solid #44504e;border-radius:8px;overflow:auto;padding:14px;font:14px/22px monospace;tab-size:2}
+textarea{margin-top:10px;resize:vertical;background-attachment:local;background-image:linear-gradient(transparent 256px,#33412a 256px 278px,transparent 278px)}
+.warn{color:#ffbc91}
+:focus-visible{outline:2px solid #caf982;outline-offset:3px}

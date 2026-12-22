@@ -39,3 +39,11 @@ Keep one clip in desktop memory for playback. Only Transcribe sends bytes to the
 ## 2026-12-22 · Inspect before resuming
 
 Read Git status with optional locks disabled and compare saved SHA-256 fingerprints against disk. Keep saved locations visible when a file moves or shrinks. Offer in-project paths and validate the canonical file again when opening Zed. Never restore file contents, change branches or interpret note text as a command.
+
+## 2026-12-22 · Pass a reviewed slot between windows
+
+Replace sign-in with separate one-hour link, owner and claimant capabilities. Convex retains SHA-256 hashes of the write tokens. The owner token stays in desktop local storage and the claimant token in browser session storage. Only the approved payload crosses the desktop boundary. Expiry and revocation invalidate reads and schedule sandbox removal.
+
+Use one private Daytona sandbox per active demo. Reserve launches atomically, pin the public repository and revision on the server, and recheck access after creation and execution. Send editable cart code as data to a fixed write command. Running the test executes recipient code inside the sandbox, so keep secrets outside it and restrict demo link distribution. Retry removal on provider errors.
+
+Both Vite apps read public settings from the workspace root. The environment template separates these from AssemblyAI and Daytona credentials configured on the Convex deployment.

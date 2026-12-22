@@ -1,19 +1,20 @@
-import { invoke } from "@tauri-apps/api/core";
 import {
 	editorCapture,
 	entireListResult,
 	entireSessionDetail,
-	slot,
 	location,
 	type Slot,
+	slot,
 } from "@spot/shared";
+import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Share } from "./Share";
 import "./style.css";
+import { useRef } from "react";
+import { applyReview, quicksaveGate } from "./state";
 import { Voice } from "./Voice";
 import { Workspace } from "./Workspace";
-import { quicksaveGate, applyReview } from "./state";
-import { useRef } from "react";
 
 function Previously({
 	current,
@@ -351,6 +352,7 @@ function App() {
 							</section>
 						)}
 					</fieldset>
+					{current && <Share key={current.id} slot={current} />}
 				</form>
 				<aside>
 					<h2>Save slots</h2>
