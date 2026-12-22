@@ -12,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import { Share } from "./Share";
 import "./style.css";
 import { useLayoutEffect, useRef } from "react";
-import { applyReview, quicksaveGate } from "./state";
+import { age, applyReview, noteDraft, quicksaveGate } from "./state";
 import { Voice } from "./Voice";
 import { Workspace } from "./Workspace";
 
@@ -124,13 +124,6 @@ function Previously({
 	);
 }
 
-function age(timestamp: Slot["timestamp"], now: number) {
-	const minutes = Math.floor((now - new Date(timestamp).getTime()) / 60000);
-	if (minutes < 1) return "now";
-	if (minutes < 60) return `${minutes}m`;
-	if (minutes < 1440) return `${Math.floor(minutes / 60)}h`;
-	return `${Math.floor(minutes / 1440)}d`;
-}
 function App() {
 	const [panel, setPanel] = useState("");
 	const [editing, setEditing] = useState(false);
@@ -138,7 +131,7 @@ function App() {
 	const [recording, setRecording] = useState(false);
 	const [now, setNow] = useState(Date.now);
 	useEffect(() => {
-		const timer = setInterval(() => setNow(Date.now()), 30000);
+		const timer = setInterval(() => setNow(Date.now()), 60000);
 		return () => clearInterval(timer);
 	}, []);
 	const [slots, setSlots] = useState<Slot[]>([]);
@@ -152,6 +145,17 @@ function App() {
 	const form = useRef<HTMLFormElement>(null);
 	useEffect(() => {
 		function shortcut(e: KeyboardEvent) {
+			if (e.key === "Escape" && !e.isComposing) {
+				const trigger = document.querySelector<HTMLButtonElement>(
+					'.toolbar button[aria-expanded="true"]',
+				);
+				if (trigger) {
+					e.preventDefault();
+					setPanel("");
+					setEditing(false);
+					trigger.focus();
+				}
+			}
 			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
 				e.preventDefault();
 				if (!e.repeat) form.current?.requestSubmit();
@@ -163,8 +167,8 @@ function App() {
 	const [busy, setBusy] = useState(false);
 	const [message, setMessage] = useState("");
 	const current = slots.find((s) => s.id === selected);
-	const draft = (s: Slot) => drafts[s.id] ?? s.nextMove ?? "";
-	const note = current ? draft(current) : (drafts[""] ?? "");
+	const draft = (s: Slot) => noteDraft(drafts, s);
+	const note = noteDraft(drafts, current);
 	const select = useCallback((s?: Slot) => {
 		setMessage("");
 		setEditing(false);
@@ -219,6 +223,7 @@ function App() {
 			.nullable()
 			.parse(await invoke("detect_editor", { root: null }));
 		if (!capture) return "No Zed workspace found";
+		setPanel("");
 		setEditing(true);
 		setRoot(capture.projectRoot);
 		setPath(capture.active?.path ?? "");
@@ -318,7 +323,9 @@ function App() {
 								}
 							}}
 						>
-							<time>{age(s.timestamp, now)}</time>
+							<time title={new Date(s.timestamp).toLocaleString()}>
+								{age(s.timestamp, now)}
+							</time>
 							<b>
 								{s.title || s.projectRoot.split("/").pop() || s.projectRoot}
 							</b>
@@ -363,6 +370,11 @@ function App() {
 									{drift || "Files"}
 								</button>
 							</>
+						)}
+						{!current && (
+							<button type="button" onClick={() => perform(detect)}>
+								Read from Zed
+							</button>
 						)}
 						<nav>
 							{(current ? ["Voice", "Clue", "Share"] : ["Voice"]).map(
@@ -484,9 +496,11 @@ function App() {
 								/>
 							</label>
 							<div className="row">
-								<button type="button" onClick={() => perform(detect)}>
-									Read from Zed
-								</button>
+								{current && (
+									<button type="button" onClick={() => perform(detect)}>
+										Read from Zed
+									</button>
+								)}
 								<button className={active ? "" : "primary"} type="submit">
 									Quicksave
 								</button>
@@ -509,6 +523,7 @@ function App() {
 				)}
 				<div hidden={panel !== "Voice"}>
 					<Voice
+						visible={panel === "Voice"}
 						onRecording={setRecording}
 						current={current}
 						slots={slots}

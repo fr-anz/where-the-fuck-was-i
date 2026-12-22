@@ -11,6 +11,7 @@ const repo = "https://example.org/demo.git";
 let root: string, revision: string, base: string;
 let hook: (path: string) => Promise<void>;
 let fail: boolean;
+let stall: boolean;
 const calls: string[] = [];
 const server = createServer(async (req, res) => {
 	const path = req.url ?? "";
@@ -22,6 +23,10 @@ const server = createServer(async (req, res) => {
 	let raw = "";
 	for await (const part of req) raw += part;
 	await hook(path);
+	if (stall && path === "/sandbox/private-id") {
+		await vi.advanceTimersByTimeAsync(60001);
+		return;
+	}
 	const send = (value: unknown) => res.end(JSON.stringify(value));
 	if (path === "/sandbox") {
 		if (fail) {
@@ -82,6 +87,7 @@ beforeEach(async () => {
 	revision = git("rev-parse", "HEAD");
 	calls.length = 0;
 	fail = false;
+	stall = false;
 	hook = async () => {};
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 	const address = server.address();
@@ -167,22 +173,36 @@ test.each(["/sandbox", "/private-id/process/execute"])(
 		expect(calls.slice(-2)).toEqual(removed);
 	},
 );
-test("failed provider leaves a readable handoff, retry succeeds and expiry removes it", async () => {
-	const { t, link, read } = await publish();
-	fail = true;
-	await expect(t.action(api.providers.launch, { link })).rejects.toThrow();
-	expect(await read()).toMatchObject({
-		payload: { title: payload.title },
-		cloud: { status: "failed", error: expect.stringContaining("retry") },
-	});
-	fail = false;
-	await t.action(api.providers.launch, { link });
-	expect((await read())?.cloud?.status).toBe("ready");
-	await vi.advanceTimersByTimeAsync(3600000);
-	await t.finishInProgressScheduledFunctions();
-	expect(calls.slice(-2)).toEqual(removed);
-	expect(await read()).toBeNull();
-});
+test.each(["503", "timeout"])(
+	"%s leaves a readable handoff, retry succeeds and expiry removes it",
+	async (failure) => {
+		const { t, link, read } = await publish();
+		fail = failure === "503";
+		stall = failure === "timeout";
+		await expect(t.action(api.providers.launch, { link })).rejects.toThrow(
+			stall ? /abort/i : /503/,
+		);
+		if (stall) expect(calls.slice(-2)).toEqual(removed);
+		expect(await read()).toMatchObject({
+			payload: { title: payload.title },
+			cloud: { status: "failed", error: expect.stringContaining("retry") },
+		});
+		fail = false;
+		stall = false;
+		await t.action(api.providers.launch, { link });
+		const retried = (await read())?.cloud;
+		expect(retried).toMatchObject({
+			status: "ready",
+			testPassed: false,
+			testOutput: expect.stringContaining("334 !== 335"),
+		});
+		expect(retried?.error).toBeUndefined();
+		await vi.advanceTimersByTimeAsync(3600000);
+		await t.finishInProgressScheduledFunctions();
+		expect(calls.slice(-2)).toEqual(removed);
+		expect(await read()).toBeNull();
+	},
+);
 test("rejects mismatches and missing credentials before requests", async () => {
 	const { t, link } = await publish();
 	vi.stubEnv("DEMO_REVISION", "main");

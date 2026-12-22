@@ -13,6 +13,7 @@ const action = makeFunctionReference<
 >("providers:transcribe");
 
 export function Voice({
+	visible,
 	current,
 	slots,
 	draft,
@@ -20,6 +21,7 @@ export function Voice({
 	busy,
 	onRecording,
 }: {
+	visible: boolean;
 	current?: Slot;
 	slots: Slot[];
 	draft: (s: Slot) => string;
@@ -31,6 +33,12 @@ export function Voice({
 	const recorder = useRef<MediaRecorder | null>(null);
 	const [phase, setPhase] = useState("idle");
 	useEffect(() => onRecording(phase === "recording"), [phase, onRecording]);
+	useEffect(() => {
+		if (!visible && phase === "recording") {
+			recorder.current?.stop();
+			setPhase("stopping");
+		}
+	}, [visible, phase]);
 	const [status, setStatus] = useState("");
 	const [result, setResult] = useState<{
 		target: VoiceTarget;

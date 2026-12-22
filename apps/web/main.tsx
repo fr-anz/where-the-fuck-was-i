@@ -32,6 +32,13 @@ const status = {
 	failed: "Failed",
 	stopped: "Stopped",
 };
+function Unavailable() {
+	return (
+		<main className="empty">
+			<h1>Handoff unavailable</h1>
+		</main>
+	);
+}
 function Viewer({ link }: { link: string }) {
 	const row = useQuery(readSlot, { link });
 	const claim = useMutation(
@@ -78,14 +85,9 @@ function Viewer({ link }: { link: string }) {
 			setBusy(false);
 		}
 	}
-	if (row === undefined) return <main>Loading handoff…</main>;
+	if (row === undefined) return <main className="empty">Loading handoff…</main>;
 	const data = handoff.safeParse(row?.payload);
-	if (!row || !data.success || row.expiresAt <= now)
-		return (
-			<main>
-				<h1>Handoff unavailable</h1>
-			</main>
-		);
+	if (!row || !data.success || row.expiresAt <= now) return <Unavailable />;
 	const { title, nextMove, locations, reviewedExcerpt, demoRevision } =
 		data.data;
 	const { claimed, cloud } = row;
@@ -266,6 +268,6 @@ createRoot(document.getElementById("root") as HTMLElement).render(
 			<Viewer link={link} />
 		</ConvexProvider>
 	) : (
-		<main>Open a handoff link on a configured viewer.</main>
+		<Unavailable />
 	),
 );

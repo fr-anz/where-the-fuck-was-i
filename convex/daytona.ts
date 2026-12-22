@@ -24,18 +24,25 @@ async function request(
 	body?: object,
 	cleanup = false,
 ) {
-	const res = await (c.fetch ?? fetch)(url, {
-		method,
-		redirect: "error",
-		headers: {
-			Authorization: `Bearer ${c.apiKey}`,
-			"Content-Type": "application/json",
-		},
-		body: body && JSON.stringify(body),
-	});
-	if (cleanup && (res.status === 404 || res.status === 410)) return null;
-	if (!res.ok) throw new Error(`Daytona HTTP ${res.status}`);
-	return cleanup ? null : res.json();
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), 60000);
+	try {
+		const res = await (c.fetch ?? fetch)(url, {
+			method,
+			redirect: "error",
+			signal: controller.signal,
+			headers: {
+				Authorization: `Bearer ${c.apiKey}`,
+				"Content-Type": "application/json",
+			},
+			body: body && JSON.stringify(body),
+		});
+		if (cleanup && (res.status === 404 || res.status === 410)) return null;
+		if (!res.ok) throw new Error(`Daytona HTTP ${res.status}`);
+		return cleanup ? null : await res.json();
+	} finally {
+		clearTimeout(timer);
+	}
 }
 const sandbox = (c: Client, id: string) =>
 	`${base(c)}/sandbox/${encodeURIComponent(id)}`;

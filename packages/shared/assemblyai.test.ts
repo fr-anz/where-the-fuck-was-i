@@ -4,7 +4,7 @@ import { it, expect } from "vitest";
 import { transcribeClip } from "../../convex/assemblyai";
 
 const clip = new Uint8Array([0, 255, 39, 42]).buffer;
-it.each(["completed", "error", "timeout"])(
+it.each(["completed", "error", "timeout", "500"])(
 	"AssemblyAI HTTP flow · %s",
 	async (outcome) => {
 		const calls: string[] = [];
@@ -14,6 +14,10 @@ it.each(["completed", "error", "timeout"])(
 			const chunks: Buffer[] = [];
 			for await (const part of req) chunks.push(part);
 			bodies.push(Buffer.concat(chunks));
+			if (outcome === "500" && calls.length === 4) {
+				res.writeHead(500).end();
+				return;
+			}
 			const responses = [
 				{ upload_url: "https://audio.example/clip" },
 				{ id: "chosen" },
@@ -36,7 +40,11 @@ it.each(["completed", "error", "timeout"])(
 				expect(await task).toEqual({ text: "Round later" });
 			else
 				await expect(task).rejects.toThrow(
-					outcome === "error" ? "Bad audio" : "timed out",
+					outcome === "error"
+						? "Bad audio"
+						: outcome === "500"
+							? "failed (500)"
+							: "timed out",
 				);
 			expect(calls).toEqual([
 				"POST /v2/upload fixture",

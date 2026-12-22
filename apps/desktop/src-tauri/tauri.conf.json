@@ -10,7 +10,7 @@
   "app": {
     "windows": [
       {
-        "title": "WHERE THE FUCK WAS I?",
+        "title": "Hold My Spot",
         "width": 960,
         "height": 680
       }
@@ -20,6 +20,11 @@
     }
   },
   "bundle": {
-    "active": false
+    "active": true,
+    "targets": ["deb"],
+    "shortDescription": "Save and resume local coding tasks",
+    "longDescription": "Capture a Git workspace, next move and file location, then resume in Zed or share a reviewed handoff.",
+    "linux": { "deb": { "depends": ["git"] } },
+    "icon": ["icons/icon.png"]
   }
 }

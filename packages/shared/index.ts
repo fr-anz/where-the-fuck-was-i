@@ -83,3 +83,31 @@ export const handoff = z.strictObject({
 	demoRevision: z.string().regex(/^[a-f0-9]{40}$/),
 });
 export type Handoff = z.infer<typeof handoff>;
+
+export function prepareHandoff(
+	slot: Slot,
+	selected: ReadonlySet<string>,
+	revision: string,
+	{ title, next, excerpt }: { title?: string; next?: string; excerpt?: string },
+) {
+	const paths = [
+		...new Set([
+			...(slot.active ? [slot.active.path] : []),
+			...slot.changed,
+			...slot.untracked,
+			...(slot.clue?.files ?? []),
+		]),
+	];
+	const choices = paths.map((path) => ({
+		path,
+		line: slot.active?.path === path ? slot.active.line : 1,
+	}));
+	const draft = {
+		title: title ?? slot.title ?? "",
+		nextMove: next ?? slot.nextMove ?? "",
+		locations: choices.filter((l) => selected.has(l.path)),
+		...(excerpt !== undefined ? { reviewedExcerpt: excerpt } : {}),
+		demoRevision: revision,
+	};
+	return { choices, draft };
+}

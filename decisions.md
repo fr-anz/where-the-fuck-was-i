@@ -51,3 +51,9 @@ Both Vite apps read public settings from the workspace root. The environment tem
 ## 2026-12-22 · Put the next move first
 
 Use the [native utility layout](docs/BrandKit.md) across desktop and web. Keep the note and Resume visible while secondary tools open on demand. Put upload consent beside Transcribe and keep the pinned demo boundary beside the cloud editor. Bundle both fonts locally for offline use.
+
+## 2026-12-22 · Rehearse failures and package Linux
+
+Build the standalone Linux binary with `pnpm desktop:build` and use Tauri’s Debian target for installation. Keep the release title and niri focus binding consistent. Use the Cargo package version and existing 64px PNG for the bundle.
+
+Limit each Daytona HTTP request to 60 seconds so stalled responses reach cleanup and retry. Exercise the desktop preview through Convex to catch private field leaks. Stop microphone capture when Voice closes and retain the clip locally for review.

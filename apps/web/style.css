@@ -109,3 +109,9 @@ footer {
 	margin-top: 10px;
 	font-size: 12px;
 }
+main.empty {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	padding: 0;
+}

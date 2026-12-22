@@ -361,6 +361,9 @@ fn stale_moved_and_missing_workspace_are_safe() -> anyhow::Result<()> {
     assert_eq!(check.files, ["moved"]);
     assert_eq!(fs::read_to_string(root.join("moved"))?, "one\ntwo\n");
     dir.close()?;
-    assert!(!git::inspect(&slot)?.project_exists);
+    let missing = git::inspect(&slot)?;
+    assert!(!missing.project_exists && missing.active_missing);
+    assert_eq!(missing.missing, ["original"]);
+    assert!(missing.files.is_empty());
     Ok(())
 }

@@ -11,6 +11,7 @@
     "build": "pnpm -r run build && pnpm rust check --locked --features custom-protocol",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "desktop": "pnpm --filter @spot/desktop tauri dev",
+    "desktop:build": "pnpm --filter @spot/desktop tauri build --no-bundle",
     "web": "pnpm --filter @spot/web dev"
   },
   "dependencies": {

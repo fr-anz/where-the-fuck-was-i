@@ -1,4 +1,4 @@
-import { type Handoff, handoff, type Slot } from "@spot/shared";
+import { type Handoff, handoff, prepareHandoff, type Slot } from "@spot/shared";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import { useEffect, useState } from "react";
@@ -37,25 +37,11 @@ export function Share({ slot }: { slot: Slot }) {
 		);
 		return () => clearTimeout(timer);
 	}, [grant, key]);
-	const paths = [
-		...new Set([
-			...(slot.active ? [slot.active.path] : []),
-			...slot.changed,
-			...slot.untracked,
-			...(slot.clue?.files ?? []),
-		]),
-	];
-	const choices = paths.map((path) => ({
-		path,
-		line: slot.active?.path === path ? slot.active.line : 1,
-	}));
-	const draft = {
-		title: title ?? slot.title ?? "",
-		nextMove: next ?? slot.nextMove ?? "",
-		locations: choices.filter((l) => selected.has(l.path)),
-		...(excerpt !== undefined ? { reviewedExcerpt: excerpt } : {}),
-		demoRevision: revision,
-	};
+	const { choices, draft } = prepareHandoff(slot, selected, revision, {
+		title,
+		next,
+		excerpt,
+	});
 	const preview = handoff.safeParse(draft);
 	async function send(revoke = false) {
 		setBusy(true);

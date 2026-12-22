@@ -36,3 +36,15 @@ export function applyReview(
 	if (!original) throw new Error("Original slot was deleted");
 	return { ...original, nextMove: review.text };
 }
+
+export function age(timestamp: Slot["timestamp"], now: number) {
+	const minutes = Math.floor((now - timestamp) / 60000);
+	if (minutes < 1) return "now";
+	if (minutes < 60) return `${minutes}m`;
+	if (minutes < 1440) return `${Math.floor(minutes / 60)}h`;
+	return `${Math.floor(minutes / 1440)}d`;
+}
+
+export function noteDraft(drafts: Record<string, string>, slot?: Slot) {
+	return drafts[slot?.id ?? ""] ?? slot?.nextMove ?? "";
+}

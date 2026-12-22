@@ -1,3 +1,4 @@
+import { handoff, prepareHandoff, slot } from "./index";
 import { afterEach, expect, test, vi } from "vitest";
 import { hashToken } from "../../convex/handoffs";
 import { api, app, payload } from "./handoffFixture";
@@ -77,4 +78,54 @@ test("expiry blocks reads and writes before cleanup runs", async () => {
 		t.mutation(h.update, { link, ownerToken, payload }),
 	).rejects.toThrow();
 	await expect(t.action(api.providers.launch, { link })).rejects.toThrow();
+});
+
+test("recipient gets only the reviewed preview, even with private notes and clues", async () => {
+	vi.useFakeTimers();
+	vi.stubEnv("DEMO_REVISION", payload.demoRevision);
+	const phrase = "PRIVATE_PHRASE_DO_NOT_LEAK";
+	const local = slot.parse({
+		id: crypto.randomUUID(),
+		timestamp: Date.now(),
+		title: payload.title,
+		projectRoot: "/home/private/demo",
+		branch: "private-branch",
+		head: "b".repeat(40),
+		changed: ["src/cart.ts"],
+		untracked: ["private.txt"],
+		fingerprints: { "src/cart.ts": "c".repeat(64) },
+		active: payload.locations[0],
+		nextMove: phrase,
+		clue: {
+			agent: "local",
+			sessionId: "private-session",
+			checkpoint: null,
+			files: ["private.txt"],
+			excerpt: phrase,
+		},
+	});
+	const { draft } = prepareHandoff(
+		local,
+		new Set(["src/cart.ts"]),
+		payload.demoRevision,
+		{ next: payload.nextMove },
+	);
+	const t = app.createTest();
+	const { link, ownerToken } = await t.mutation(api.handoffs.publish, {
+		payload: handoff.parse(draft),
+	});
+	const recipient = await t.query(api.handoffs.read, { link });
+	expect(recipient?.payload).toEqual(payload);
+	const wire = JSON.stringify(recipient);
+	for (const value of [
+		phrase,
+		"projectRoot",
+		"fingerprints",
+		"ownerToken",
+		ownerToken,
+		local.projectRoot,
+		"private.txt",
+		"private-session",
+	])
+		expect(wire).not.toContain(value);
 });
