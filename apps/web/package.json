@@ -1,0 +1,20 @@
+{
+  "name": "@spot/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@spot/shared": "workspace:*",
+    "react": "^19",
+    "react-dom": "^19",
+    "convex": "^1.31.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "^8"
+  }
+}

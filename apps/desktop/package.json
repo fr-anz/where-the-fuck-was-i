@@ -1,0 +1,22 @@
+{
+  "name": "@spot/desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 1420 --strictPort",
+    "build": "vite build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@spot/shared": "workspace:*",
+    "react": "^19",
+    "react-dom": "^19",
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "^8",
+    "@tauri-apps/cli": "^2"
+  }
+}

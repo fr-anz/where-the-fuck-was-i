@@ -1,0 +1,9 @@
+{
+  "name": "@spot/shared",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "dependencies": {
+    "zod": "^4"
+  }
+}

@@ -1,0 +1,57 @@
+import { z } from "zod";
+
+const relative = z
+	.string()
+	.min(1)
+	.max(512)
+	.refine(
+		(path) =>
+			!/[\\:\p{Cc}]/u.test(path) &&
+			!path.startsWith("~") &&
+			path.split("/").every((part) => part && part !== "." && part !== ".."),
+	);
+export const location = z.strictObject({
+	path: relative,
+	line: z.int().positive(),
+});
+export const entireReference = z.strictObject({
+	sessionId: z.string(),
+	agent: z.string(),
+	files: z.array(z.string()),
+	checkpoint: z.string().nullable(),
+	excerpt: z.string(),
+});
+export const slot = z.strictObject({
+	id: z.uuid(),
+	timestamp: z.int(),
+	projectRoot: z.string(),
+	branch: z.string().nullable(),
+	head: z.string().nullable(),
+	changed: z.array(z.string()),
+	untracked: z.array(z.string()),
+	fingerprints: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)),
+	active: location.nullable(),
+	nextMove: z.string().nullable(),
+	clue: entireReference.nullable(),
+});
+export type Slot = z.infer<typeof slot>;
+
+// Only reviewed, single-line text. These checks catch common accidental pastes.
+// Human review is still required for arbitrary secrets in natural language.
+const unsafe =
+	/(?:^|[:\s"'(=])(?:\/|~\/|[a-z]:[\\/])|\\|[\r\n]|diff --git|@@ |--- |\+\+\+ |(?:password|passwd|secret|token|api[_ -]?key|authorization)\s*[:=]|(?:basic|bearer)\s|gh[pousr]_|github_pat_|sk-|AKIA[A-Z0-9]{16}|PRIVATE KEY|:\/\/|data:audio|[{}]/i;
+const reviewed = z
+	.string()
+	.min(1)
+	.max(500)
+	.refine((s) => Boolean(s.trim()) && !unsafe.test(s));
+export const handoff = z.strictObject({
+	title: reviewed,
+	nextMove: reviewed,
+	locations: z
+		.array(location.extend({ path: relative.refine((s) => !unsafe.test(s)) }))
+		.max(20),
+	reviewedExcerpt: reviewed.optional(),
+	demoRevision: z.string().regex(/^[a-f0-9]{40}$/),
+});
+export type Handoff = z.infer<typeof handoff>;

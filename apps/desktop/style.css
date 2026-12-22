@@ -1,0 +1,19 @@
+:root{font:16px system-ui;color:#edf1ec;background:#15191b;color-scheme:dark}
+main{max-width:1050px;margin:auto;padding:3vw}
+header,.row{display:flex;justify-content:space-between;gap:1rem}
+header{padding-bottom:24px;border-bottom:1px solid #424748;letter-spacing:.08em}
+.layout{display:grid;grid-template-columns:3fr 2fr;gap:4vw;margin-top:28px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+label,h2,small,span{font:13px monospace;text-transform:uppercase;color:#b8c2bf}
+label:first-child{flex:1}
+.row label:last-child{width:6rem}
+input,textarea,button{font:inherit;font-family:system-ui;background:#22282a;border:1px solid #485051;border-radius:8px;padding:12px}
+input,textarea,aside button{display:block;box-sizing:border-box;width:100%;font-size:16px;margin:8px 0 18px}
+textarea{resize:vertical;min-height:115px;font-size:22px}
+button{cursor:pointer;text-align:left;margin-right:8px}
+.primary{background:#caf982;color:#172213;font-weight:bold}
+button:hover,button[aria-pressed=true]{border-color:#caf982}
+:focus-visible{outline:2px solid #caf982;outline-offset:2px}
+b,small{display:block;margin-bottom:6px}
+p,button{overflow-wrap:anywhere}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
