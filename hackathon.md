@@ -2,7 +2,7 @@
 
 - **Project:** Hold My Spot
 - **Event:** Build Break
-- **What it does:** Local-first developer quicksave desktop app (Tauri and SQLite) that captures workspace context and shares reviewed live handoffs through Convex.
+- **What it does:** Local-first developer quicksave desktop app (Electron and SQLite) that captures workspace context and shares reviewed live handoffs through Convex.
 - **Live app:** not deployed
 - **Repo:** https://github.com/fr-anz/where-the-fuck-was-i
 - **Frontend:** not deployed
@@ -13,14 +13,14 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-22T10:21:31Z
-- **Last updated:** 2026-12-22T11:43:13Z
+- **Last updated:** 2026-12-22T12:42:55Z
 
 ## Partner evidence
 
 - **Convex:** schema, indexes, capability-token handoff queries and mutations, server-side AssemblyAI and Daytona actions, scheduled expiry/revocation cleanup, and a realtime browser handoff UI (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`, `apps/desktop/Share.tsx`)
 - **Daytona:** server-side sandbox launch, pinned checkout demo test run, in-browser `src/cart.ts` edit/rerun, and revocation/expiry cleanup via `DAYTONA_API_KEY` (`convex/daytona.ts`, `convex/providers.ts`, `apps/web/main.tsx`)
 - **AssemblyAI:** opt-in server-side voice clip upload and transcription polling via `ASSEMBLYAI_API_KEY` (`convex/assemblyai.ts`, `convex/providers.ts`, `apps/desktop/Voice.tsx`)
-- **Entire:** optional local CLI session list/info lookup with canonical worktree matching, exchange selection, and local **Previously on…** clue persistence in the desktop app (`apps/desktop/src-tauri/src/entire.rs`, `apps/desktop/src-tauri/src/main.rs`, `apps/desktop/main.tsx`)
+- **Entire:** optional local CLI session list/info lookup with canonical worktree matching, exchange selection, and local clue persistence in the desktop app (`apps/desktop/electron/entire.ts`, `apps/desktop/electron/main.ts`, `apps/desktop/main.tsx`)
 
 ## Log
 
@@ -41,3 +41,6 @@ Created the brand kit and rebuilt the desktop and web interfaces into a minimal 
 
 ### 2026-12-22 - 6accc8b
 Added Day 4 failure-mode and privacy isolation tests covering excluded private phrases, Daytona timeout/retry, failed AssemblyAI transcription, missing repo/editor, and stale lines (`packages/shared/handoff-auth.test.ts`, `packages/shared/daytona.test.ts`, `packages/shared/assemblyai.test.ts`, `apps/desktop/state.test.ts`, `apps/desktop/src-tauri/tests/local.rs`). Added Escape drawer dismissal, live relative timestamps, minimal empty states, Linux release binary and `.deb` packaging (`apps/desktop/src-tauri/tauri.conf.json`, `package.json`), and setup/privacy documentation (`README.md`).
+
+### 2026-12-22 - working tree
+Migrated the desktop app from Tauri/Rust to Electron 45 with TypeScript and Node built-in `node:sqlite`, porting SQLite persistence, Git/SHA-256 drift inspection, worktree-filtered Entire CLI lookup, and all backend integration tests (`apps/desktop/electron/db.ts`, `apps/desktop/electron/git.ts`, `apps/desktop/electron/entire.ts`, `apps/desktop/electron/main.ts`, `apps/desktop/electron/local.test.ts`). Added cross-platform desktop window capture and Resume across Linux (`niri`/`hyprctl`/`wmctrl`), macOS (`osascript`/`open -a`), and Windows (PowerShell), editor-agnostic file opening (`$VISUAL`/`$EDITOR` and `shell.openPath`), and native OS folder/file pickers (`apps/desktop/electron/desktop.ts`, `apps/desktop/electron/editor.ts`, `apps/desktop/electron/main.ts`). Rebuilt desktop and web into a compact floating `660×420` utility layout with `lucide-react` icons, live slot filtering, and a fixed bottom action bar (`apps/desktop/main.tsx`, `apps/desktop/style.css`, `apps/web/main.tsx`, `apps/web/style.css`), fixed Vite shared CSS loading (`packages/shared/package.json`), and simplified CI to pure Node/pnpm (`.github/workflows/ci.yml`).

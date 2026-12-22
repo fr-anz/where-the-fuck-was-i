@@ -1,3 +1,4 @@
+import { Share2, Copy } from "lucide-react";
 import { type Handoff, handoff, prepareHandoff, type Slot } from "@spot/shared";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
@@ -167,6 +168,7 @@ export function Share({ slot }: { slot: Slot }) {
 							}
 						}}
 					>
+						<Copy />
 						Copy
 					</button>
 					<button type="button" className="revoke" onClick={() => send(true)}>
@@ -181,6 +183,7 @@ export function Share({ slot }: { slot: Slot }) {
 					disabled={!preview.success}
 					onClick={() => send()}
 				>
+					<Share2 />
 					{grant ? "Update" : "Publish"}
 				</button>
 			) : (

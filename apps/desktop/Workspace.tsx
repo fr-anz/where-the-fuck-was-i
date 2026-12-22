@@ -1,20 +1,8 @@
+import { RefreshCw, ExternalLink } from "lucide-react";
 import type { Slot } from "@spot/shared";
-import { invoke } from "@tauri-apps/api/core";
 import { useState, useEffect } from "react";
 
-type Inspection = {
-	projectExists: boolean;
-	branchChanged: boolean;
-	headChanged: boolean;
-	hasUncommittedChanges: boolean;
-	current: Pick<Slot, "branch" | "head" | "changed" | "untracked">;
-	modified: string[];
-	missing: string[];
-	activeMissing: boolean;
-	activeLineStale: boolean;
-	activeLineCount: number | null;
-	files: string[];
-};
+import type { Inspection } from "./electron/git";
 export function Workspace({
 	slot,
 	open,
@@ -41,7 +29,8 @@ export function Workspace({
 		onDrift("");
 		setError("");
 		setPath("");
-		invoke<Inspection>("inspect_slot", { slot: snapshot })
+		window.spot
+			.inspect_slot({ slot: snapshot })
 			.then((result) => {
 				if (live) {
 					setData(result);
@@ -92,6 +81,7 @@ export function Workspace({
 					)}
 				</p>
 				<button type="button" onClick={() => setSnapshot({ ...slot })}>
+					<RefreshCw />
 					Refresh
 				</button>
 			</div>
@@ -140,6 +130,7 @@ export function Workspace({
 									</datalist>
 								</label>
 								<label>
+									<ExternalLink />
 									Open at line
 									<input
 										type="number"
@@ -153,6 +144,7 @@ export function Workspace({
 									disabled={!path || line < 1}
 									onClick={() => open(path, line)}
 								>
+									<ExternalLink />
 									Open selected file
 								</button>
 							</>
@@ -186,6 +178,7 @@ export function Workspace({
 									disabled={data.missing.includes(p)}
 									onClick={() => open(p, 1)}
 								>
+									<ExternalLink />
 									Open
 								</button>
 							</div>

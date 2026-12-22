@@ -1,4 +1,14 @@
 /// <reference types="vite/client" />
+import {
+	Clock,
+	FileCode2,
+	GitBranch,
+	Play,
+	RotateCw,
+	CheckCircle2,
+	XCircle,
+	MessageSquareQuote,
+} from "lucide-react";
 import { handoff } from "@spot/shared";
 import {
 	ConvexProvider,
@@ -15,6 +25,7 @@ import {
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import type { read } from "../../convex/handoffs";
+import "@spot/shared/tokens.css";
 import "./style.css";
 
 const readSlot = makeFunctionReference<
@@ -102,6 +113,7 @@ function Viewer({ link }: { link: string }) {
 				<strong className="brand">Hold My Spot</strong>
 				<span>
 					<time title="Time remaining">
+						<Clock />
 						{remaining >= 60
 							? `${Math.ceil(remaining / 60)}m`
 							: `${remaining}s`}
@@ -147,12 +159,21 @@ function Viewer({ link }: { link: string }) {
 				<div className="meta">
 					{locations.map((l) => (
 						<code key={l.path}>
-							{l.path}:{l.line} ·{" "}
+							<FileCode2 />
+							{l.path}:{l.line}
 						</code>
 					))}
-					<code title={demoRevision}>{demoRevision.slice(0, 7)}</code>
+					<code title={demoRevision}>
+						<GitBranch />
+						{demoRevision.slice(0, 7)}
+					</code>
 				</div>
-				{reviewedExcerpt && <blockquote>{reviewedExcerpt}</blockquote>}
+				{reviewedExcerpt && (
+					<blockquote>
+						<MessageSquareQuote />
+						{reviewedExcerpt}
+					</blockquote>
+				)}
 			</section>
 			<section className="cloud">
 				<div className="row">
@@ -180,6 +201,7 @@ function Viewer({ link }: { link: string }) {
 								})
 							}
 						>
+							{phase === "failed" ? <RotateCw /> : <Play />}
 							{phase === "failed" ? "Retry" : "Continue in Cloud"}
 						</button>
 					)}
@@ -200,6 +222,7 @@ function Viewer({ link }: { link: string }) {
 								})
 							}
 						>
+							<RotateCw />
 							Save &amp; rerun
 						</button>
 					)}
@@ -241,7 +264,17 @@ function Viewer({ link }: { link: string }) {
 						</div>
 						{cloud.testPassed !== undefined && (
 							<pre className={cloud.testPassed ? "pass" : "warn"}>
-								{cloud.testPassed ? "✓ Passed" : "✖ Failed"}
+								{cloud.testPassed ? (
+									<>
+										<CheckCircle2 />
+										Passed
+									</>
+								) : (
+									<>
+										<XCircle />
+										Failed
+									</>
+								)}
 								{cloud.testOutput &&
 									`
 ${cloud.testOutput}`}

@@ -80,3 +80,12 @@ test("rejects malformed revisions and invalid line numbers", () => {
 			.success,
 	).toBe(false);
 });
+
+test("rejects private desktop windows", () => {
+	expect(
+		handoff.safeParse({
+			...approved,
+			windows: [{ appId: "browser", title: "Private tab", workspaceId: 1 }],
+		}).success,
+	).toBe(false);
+});

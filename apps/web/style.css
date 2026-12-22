@@ -2,13 +2,13 @@ main {
 	max-width: 720px;
 	width: calc(100% - 32px);
 	margin: auto;
-	padding-bottom: 48px;
+	padding-bottom: 44px;
 }
 header {
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	height: 48px;
+	height: 44px;
 	border-bottom: var(--seam);
 }
 .brand {
@@ -16,17 +16,17 @@ header {
 	font-size: 14px;
 }
 .dossier {
-	padding: 30px 0 24px;
+	padding: 14px 0 16px;
 }
 h1 {
-	font-size: 22px;
+	font-size: 20px;
 	letter-spacing: -0.03em;
 }
 .move {
-	font-size: 16px;
+	font-size: 14px;
 	line-height: 1.6;
 	white-space: pre-wrap;
-	margin: 9px 0 14px;
+	margin: 4px 0 9px;
 }
 .meta,
 footer {
@@ -39,7 +39,7 @@ footer {
 	overflow: hidden;
 }
 .cloud .row {
-	padding: 10px 14px;
+	padding: 7px 12px;
 	gap: 12px;
 }
 .cloud code {
@@ -56,7 +56,7 @@ footer {
 .editor {
 	display: grid;
 	grid-template-columns: 48px minmax(0, 1fr);
-	height: 352px;
+	height: clamp(176px, 36vh, 352px);
 	overflow: hidden;
 	border-top: 1px solid #ffffff1a;
 }
@@ -93,7 +93,7 @@ pre,
 	padding: 12px 16px;
 	border-top: 1px solid #ffffff1a;
 	white-space: pre-wrap;
-	max-height: 180px;
+	max-height: min(16vh, 140px);
 	overflow: auto;
 }
 .pass {
@@ -114,4 +114,33 @@ main.empty {
 	display: grid;
 	place-items: center;
 	padding: 0;
+}
+time,
+button,
+.meta,
+.meta code {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.meta {
+	flex-wrap: wrap;
+}
+.meta code {
+	background: #f6f5f2;
+	padding: 3px 7px;
+	border-radius: 5px;
+}
+blockquote {
+	margin-top: 10px;
+	font-size: 13px;
+	padding-left: 10px;
+}
+pre svg,
+blockquote svg {
+	vertical-align: middle;
+	margin-right: 6px;
+}
+.cloud code {
+	min-width: 120px;
 }

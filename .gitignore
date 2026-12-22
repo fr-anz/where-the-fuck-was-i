@@ -1,7 +1,6 @@
 node_modules/
 dist/
-target/
-**/gen/schemas/
+dist-electron/
 *.db*
 *.sqlite*
 .env*

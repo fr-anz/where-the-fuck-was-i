@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { Mic, Square, Check } from "lucide-react";
 import type { Slot } from "@spot/shared";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
@@ -142,11 +143,13 @@ export function Voice({
 						recorder.current?.stop();
 					}}
 				>
+					<Square />
 					Stop
 				</button>
 			) : (
 				!clip && (
 					<button type="button" disabled={phase !== "idle"} onClick={record}>
+						<Mic />
 						Record
 					</button>
 				)
@@ -217,6 +220,7 @@ export function Voice({
 							}
 						}}
 					>
+						<Check />
 						Apply
 					</button>
 				</>

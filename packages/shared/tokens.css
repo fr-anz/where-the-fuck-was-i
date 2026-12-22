@@ -107,3 +107,9 @@ blockquote {
 	font-size: 14px;
 	line-height: 1.6;
 }
+.lucide {
+	width: 15px;
+	height: 15px;
+	stroke-width: 1.75;
+	flex: none;
+}

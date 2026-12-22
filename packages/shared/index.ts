@@ -48,7 +48,14 @@ export const entireReference = z.strictObject({
 	checkpoint: z.string().nullable(),
 	excerpt: z.string(),
 });
+export const desktopWindow = z.strictObject({
+	appId: z.string().min(1),
+	title: z.string(),
+	workspaceId: z.int().nullable().default(null),
+});
+export type DesktopWindow = z.infer<typeof desktopWindow>;
 export const slot = z.strictObject({
+	windows: z.array(desktopWindow).default([]),
 	id: z.uuid(),
 	title: z.string().nullable().default(null),
 	timestamp: z.int(),

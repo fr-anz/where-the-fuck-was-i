@@ -2,7 +2,7 @@
 
 Build the [Hold My Spot concept](Idea.md) around one interruption. Save a failing checkout test, leave a clue for your future self, then pick up the investigation locally or hand a playable copy to someone else.
 
-**Desktop** — Tauri, React, TypeScript and SQLite on Linux. Start with one editor, a configurable niri shortcut and an in-app save button. Save locally before any integration runs. A missing account, CLI or network connection must never block quicksave or local resume.
+**Desktop** — Electron, React, TypeScript and Node’s built-in SQLite on Linux. Start with one editor, a configurable niri shortcut and an in-app save button. Save locally before any integration runs. A missing account, CLI or network connection must never block quicksave or local resume.
 
 **Browser** — Use Convex for live handoffs. Run AssemblyAI and Daytona requests through server-side actions so provider keys stay out of the desktop and browser bundles. Keep Entire session lookup on the developer’s machine.
 

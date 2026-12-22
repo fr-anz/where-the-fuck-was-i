@@ -8,9 +8,10 @@
   },
   "dependencies": {
     "@spot/shared": "workspace:*",
+    "convex": "^1.31.0",
+    "lucide-react": "0.561.0",
     "react": "^19",
-    "react-dom": "^19",
-    "convex": "^1.31.0"
+    "react-dom": "^19"
   },
   "devDependencies": {
     "@types/react": "^19",

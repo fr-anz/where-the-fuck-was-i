@@ -1,2 +1,6 @@
 import { defineConfig } from "vite";
-export default defineConfig({ envDir: "../.." });
+export default defineConfig({
+	base: "./",
+	envDir: "../..",
+	server: { fs: { allow: ["../.."] } },
+});
