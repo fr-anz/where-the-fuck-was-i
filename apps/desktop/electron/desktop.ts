@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
-import type { DesktopWindow } from "@spot/shared";
+import type { DesktopWindow } from "@where-the-fuck-was-i/shared";
 import { z } from "zod";
 import { readActive } from "./editor";
 import { toplevel } from "./git";
@@ -162,10 +162,10 @@ function recent(
 		.filter(
 			(w) =>
 				w.pid !== process.pid &&
-				!/^hold[ -]?my[ -]?spot$/i.test(w.app_id) &&
+				!/^where[ -]?the[ -]?fuck[ -]?was[ -]?i\??$/i.test(w.app_id) &&
 				!(
 					w.app_id.toLowerCase() === "electron" &&
-					(platform === "darwin" || w.title === "Hold My Spot")
+					(platform === "darwin" || w.title === "Where The Fuck Was I?")
 				),
 		)
 		.sort(

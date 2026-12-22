@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { type Slot, slot } from "@spot/shared";
+import { type Slot, slot } from "@where-the-fuck-was-i/shared";
 
 export class Store {
 	private db: DatabaseSync;

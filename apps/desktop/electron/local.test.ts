@@ -367,8 +367,8 @@ test("niri captures recent unique windows locally and restores by id or safe des
 			title: "Tab",
 			focus_timestamp: { secs: 1, nanos: 5 },
 		},
-		{ id: 2, app_id: "hold-my-spot", title: "Hold My Spot" },
-		{ id: 3, app_id: "electron", title: "Hold My Spot" },
+		{ id: 2, app_id: "where-the-fuck-was-i", title: "Where The Fuck Was I?" },
+		{ id: 3, app_id: "electron", title: "Where The Fuck Was I?" },
 		{ id: 4, app_id: "other", pid: process.pid },
 		{
 			id: 5,
@@ -488,13 +488,13 @@ test.each([
 		"hyprctl",
 		JSON.stringify([
 			{ class: "Browser", address: "0x12", title: "Tab", workspace: { id: 2 } },
-			{ class: "hold-my-spot", address: "0x13" },
+			{ class: "where-the-fuck-was-i", address: "0x13" },
 		]),
 		["dispatch", "focuswindow", "address:0x12"],
 	],
 	[
 		"wmctrl",
-		`0x12 2 0 host Tab\n0x13 2 ${process.pid} host Hold My Spot`,
+		`0x12 2 0 host Tab\n0x13 2 ${process.pid} host Where The Fuck Was I?`,
 		["-i", "-a", "0x12"],
 	],
 ] as const)(
@@ -531,7 +531,7 @@ test("macOS excludes Electron and opens only app names as separate arguments", a
 		run: (bin: string, args: string[]) => {
 			calls.push([bin, ...args]);
 			return JSON.stringify(
-				["Visual Studio Code", "Electron", "Hold My Spot"].map((appId) => ({
+				["Visual Studio Code", "Electron", "Where The Fuck Was I?"].map((appId) => ({
 					appId,
 					title: "$(bad)",
 				})),
@@ -563,7 +563,7 @@ test("Windows parses singleton and array results and keeps process data out of P
 	const calls: string[][] = [];
 	let output = JSON.stringify([
 		app,
-		{ ProcessName: "Hold My Spot", MainWindowTitle: "Hold My Spot" },
+		{ ProcessName: "Where The Fuck Was I?", MainWindowTitle: "Where The Fuck Was I?" },
 	]);
 	const options = {
 		platform: "win32" as const,

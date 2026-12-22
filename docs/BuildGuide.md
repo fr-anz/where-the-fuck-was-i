@@ -1,6 +1,6 @@
 # WHERE THE FUCK WAS I? · Four-day build guide
 
-Build the [Hold My Spot concept](Idea.md) around one interruption. Save a failing checkout test, leave a clue for your future self, then pick up the investigation locally or hand a playable copy to someone else.
+Build the [Where The Fuck Was I? concept](Idea.md) around one interruption. Save a failing checkout test, leave a clue for your future self, then pick up the investigation locally or hand a playable copy to someone else.
 
 **Desktop** — Electron, React, TypeScript and Node’s built-in SQLite on Linux. Start with one editor, a configurable niri shortcut and an in-app save button. Save locally before any integration runs. A missing account, CLI or network connection must never block quicksave or local resume.
 

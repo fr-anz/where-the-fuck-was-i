@@ -12,6 +12,7 @@ import {
 import { fileLocation } from "./git";
 import type { Bridge } from "./backend";
 
+app.setName("where-the-fuck-was-i");
 app.on("window-all-closed", () => app.quit());
 app
 	.whenReady()
@@ -22,7 +23,7 @@ app
 		const url =
 			dev ?? pathToFileURL(join(__dirname, "../dist/index.html")).href;
 		const window = new BrowserWindow({
-			title: "Hold My Spot",
+			title: "Where The Fuck Was I?",
 			width: 660,
 			height: 420,
 			minWidth: 560,

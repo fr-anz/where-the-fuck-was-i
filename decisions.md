@@ -77,3 +77,7 @@ Use a fixed 660×420 window so tiling compositors can float it without stretchin
 ## 2026-12-22 · Native location pickers
 
 Keep native dialogs in Electron’s main process and expose only the two picker actions through preload. File selection uses the canonical Git root or the containing folder so manual captures use the same relative path format as editor captures.
+
+## 2026-12-22 · Project name
+
+Use Where The Fuck Was I? for window titles and the web wordmark. Match the repository slug `where-the-fuck-was-i` in Electron and the pnpm workspace so package filters and compositor rules use the same identifier. Keep the existing SQLite directory so upgrades can still open saved slots.

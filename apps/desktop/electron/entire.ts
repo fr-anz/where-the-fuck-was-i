@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { isAbsolute } from "node:path";
-import type { entireListResult, entireSessionDetail } from "@spot/shared";
+import type { entireListResult, entireSessionDetail } from "@where-the-fuck-was-i/shared";
 import { toplevel } from "./git";
 
 function field(row: unknown, key: string): unknown {

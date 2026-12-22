@@ -1,5 +1,5 @@
 {
-  "name": "@spot/web",
+  "name": "@where-the-fuck-was-i/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +7,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@spot/shared": "workspace:*",
+    "@where-the-fuck-was-i/shared": "workspace:*",
     "convex": "^1.31.0",
     "lucide-react": "0.561.0",
     "react": "^19",

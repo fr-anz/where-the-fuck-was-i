@@ -9,7 +9,7 @@ import {
 	statSync,
 } from "node:fs";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
-import { type Slot, slot, location } from "@spot/shared";
+import { type Slot, slot, location } from "@where-the-fuck-was-i/shared";
 
 function git(cwd: string, ...args: string[]) {
 	return execFileSync("git", args, {

@@ -9,7 +9,7 @@ import {
 	XCircle,
 	MessageSquareQuote,
 } from "lucide-react";
-import { handoff } from "@spot/shared";
+import { handoff } from "@where-the-fuck-was-i/shared";
 import {
 	ConvexProvider,
 	ConvexReactClient,
@@ -25,7 +25,7 @@ import {
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import type { read } from "../../convex/handoffs";
-import "@spot/shared/tokens.css";
+import "@where-the-fuck-was-i/shared/tokens.css";
 import "./style.css";
 
 const readSlot = makeFunctionReference<
@@ -110,7 +110,7 @@ function Viewer({ link }: { link: string }) {
 	return (
 		<main>
 			<header>
-				<strong className="brand">Hold My Spot</strong>
+				<strong className="brand">Where The Fuck Was I?</strong>
 				<span>
 					<time title="Time remaining">
 						<Clock />

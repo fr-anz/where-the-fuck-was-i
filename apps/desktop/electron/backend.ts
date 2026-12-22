@@ -7,7 +7,7 @@ import {
 	detectDesktop,
 	resumeDesktopWindows,
 } from "./desktop";
-import { desktopWindow, location, slot } from "@spot/shared";
+import { desktopWindow, location, slot } from "@where-the-fuck-was-i/shared";
 import { Store } from "./db";
 import { dataHome, readActive, resume } from "./editor";
 import { listSessions, sessionInfo } from "./entire";

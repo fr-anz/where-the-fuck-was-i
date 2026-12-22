@@ -1,5 +1,5 @@
 import { Share2, Copy } from "lucide-react";
-import { type Handoff, handoff, prepareHandoff, type Slot } from "@spot/shared";
+import { type Handoff, handoff, prepareHandoff, type Slot } from "@where-the-fuck-was-i/shared";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import { useEffect, useState } from "react";
