@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-electron/
+*.db*
+*.sqlite*
+.env*
+convex/_generated/
+coverage/
+*.log
+!.env.example

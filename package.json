@@ -1,0 +1,27 @@
+{
+  "name": "hold-my-spot",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "lint": "biome lint --error-on-warnings .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "pnpm -r run build",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "desktop": "pnpm --filter @spot/desktop dev",
+    "desktop:build": "pnpm --filter @spot/desktop build",
+    "web": "pnpm --filter @spot/web dev"
+  },
+  "dependencies": {
+    "@spot/shared": "workspace:*",
+    "convex": "^1.31.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2",
+    "@types/node": "^24",
+    "convex-test": "^0.0.76",
+    "typescript": "^5.9.3",
+    "vitest": "^4"
+  }
+}

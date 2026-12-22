@@ -1,0 +1,14 @@
+{
+	"files": {
+		"includes": [
+			"apps/**/*.tsx",
+			"apps/**/*.ts",
+			"packages/**/*.ts",
+			"packages/**/*.tsx",
+			"convex/**/*.ts",
+			"!!convex/_generated",
+			"!!**/target",
+			"!!**/dist"
+		]
+	}
+}

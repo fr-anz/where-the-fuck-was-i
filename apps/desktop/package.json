@@ -1,0 +1,27 @@
+{
+  "name": "@spot/desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node electron/build.ts --dev",
+    "build": "vite build && node electron/build.ts",
+    "start": "node electron/start.ts"
+  },
+  "dependencies": {
+    "@spot/shared": "workspace:*",
+    "convex": "^1.31.0",
+    "lucide-react": "0.561.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2",
+    "vite": "^8"
+  },
+  "main": "dist-electron/main.cjs",
+  "productName": "Hold My Spot"
+}
