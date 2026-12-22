@@ -14,6 +14,33 @@ export const location = z.strictObject({
 	path: relative,
 	line: z.int().positive(),
 });
+export const editorCapture = z.strictObject({
+	projectRoot: z.string(),
+	active: location.nullable(),
+});
+export const entireSessionSummary = z.strictObject({
+	sessionId: z.string().min(1),
+	agent: z.string(),
+	worktree: z.string(),
+	checkpoint: z.string().nullable(),
+	updatedAt: z.string().nullable(),
+	title: z.string().nullable(),
+});
+export const entireListResult = z.strictObject({
+	available: z.boolean(),
+	sessions: entireSessionSummary.array(),
+});
+export const entireExchange = z.strictObject({
+	id: z.string(),
+	label: z.string(),
+	excerpt: z.string(),
+});
+export const entireSessionDetail = entireSessionSummary
+	.pick({ sessionId: true, agent: true, checkpoint: true })
+	.extend({
+		files: z.string().array(),
+		exchanges: entireExchange.array(),
+	});
 export const entireReference = z.strictObject({
 	sessionId: z.string(),
 	agent: z.string(),

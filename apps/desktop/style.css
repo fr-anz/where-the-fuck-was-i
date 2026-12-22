@@ -17,3 +17,8 @@ button:hover,button[aria-pressed=true]{border-color:#caf982}
 b,small{display:block;margin-bottom:6px}
 p,button{overflow-wrap:anywhere}
 @media(max-width:700px){.layout{grid-template-columns:1fr}}
+form,aside,.row label{min-width:0}
+.history{margin:20px 0;padding:12px 0;border-block:1px solid #424748;overflow-wrap:anywhere}
+.history blockquote{margin:16px 0;padding-left:14px;border-left:3px solid #caf982;white-space:pre-wrap}
+.choice{display:block;width:100%;margin:8px 0;white-space:pre-wrap}
+button:disabled{opacity:.65;cursor:wait}

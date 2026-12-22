@@ -32,6 +32,10 @@ pub fn local_file(root: &Path, path: &str) -> Result<PathBuf> {
     );
     Ok(file)
 }
+pub(crate) fn toplevel(dir: &Path) -> Option<PathBuf> {
+    let top = git(dir, &["rev-parse", "--show-toplevel"]).ok()?;
+    Path::new(top.trim_end_matches('\n')).canonicalize().ok()
+}
 pub fn capture(dir: &Path, active: Option<Location>, next_move: Option<String>) -> Result<Slot> {
     let mut root = dir.canonicalize()?;
     ensure!(root.is_dir(), "Choose a project directory");
@@ -39,8 +43,8 @@ pub fn capture(dir: &Path, active: Option<Location>, next_move: Option<String>) 
     let mut untracked = vec![];
     let mut branch = None;
     let mut head = None;
-    if let Ok(top) = git(&root, &["rev-parse", "--show-toplevel"]) {
-        root = PathBuf::from(top.trim_end_matches('\n'));
+    if let Some(top) = toplevel(&root) {
+        root = top;
         branch = git(&root, &["symbolic-ref", "--short", "HEAD"])
             .ok()
             .map(|s| s.trim_end().to_owned());

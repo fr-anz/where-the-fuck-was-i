@@ -1,7 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use hold_my_spot::{
     db::Store,
-    editor::{Editor, VsCode},
+    editor::{EditorCapture, Zed},
     entire, git, Location, Slot,
 };
 use std::path::PathBuf;
@@ -41,9 +41,25 @@ fn delete(db: State<PathBuf>, id: String) -> Result<(), String> {
     run(|| Store::open(&db)?.delete(&id))
 }
 #[tauri::command]
-async fn sessions(root: String, id: Option<String>) -> Option<serde_json::Value> {
+async fn detect_editor(root: Option<String>) -> Result<Option<EditorCapture>, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        entire::lookup("entire".as_ref(), root.as_ref(), id.as_deref())
+        run(|| Zed::read_active(&Zed::database()?, root.as_deref().map(std::path::Path::new)))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+#[tauri::command]
+async fn entire_sessions(root: String) -> entire::EntireListResult {
+    tauri::async_runtime::spawn_blocking(move || {
+        entire::list_sessions("entire".as_ref(), root.as_ref())
+    })
+    .await
+    .unwrap_or_default()
+}
+#[tauri::command]
+async fn entire_session_info(root: String, id: String) -> Option<entire::EntireSessionDetail> {
+    tauri::async_runtime::spawn_blocking(move || {
+        entire::session_info("entire".as_ref(), root.as_ref(), &id)
     })
     .await
     .ok()
@@ -51,7 +67,7 @@ async fn sessions(root: String, id: Option<String>) -> Option<serde_json::Value>
 }
 #[tauri::command]
 async fn resume(root: String, active: Location) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || run(|| VsCode.resume(root.as_ref(), &active)))
+    tauri::async_runtime::spawn_blocking(move || run(|| Zed::resume(root.as_ref(), &active)))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -64,7 +80,14 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            list, save, update, delete, sessions, resume
+            list,
+            save,
+            update,
+            delete,
+            detect_editor,
+            entire_sessions,
+            entire_session_info,
+            resume
         ])
         .run(tauri::generate_context!())
         .expect("Desktop runtime failed");

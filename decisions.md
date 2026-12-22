@@ -23,3 +23,11 @@ Keep local slots and reviewed handoffs separate. Strict Zod objects reject extra
 ## 2026-12-22 · Run the same gate locally and in CI
 
 Run `pnpm verify` before opening a PR. Biome, rustfmt, Clippy, TypeScript, Vitest, Cargo tests, both Vite builds and Cargo check run without provider accounts. Temporary repositories and reopened SQLite connections exercise the actual persistence and capture paths.
+
+## 2026-12-22 · Capture Zed and keep Entire clues local
+
+Read Zed’s stable SQLite database in read-only mode on request. Resolve saved byte offsets against disk and fall back to the scroll row. Use the Git root for relative paths so quicksave and `zeditor` resume agree. Unsaved buffer edits can shift the reported line.
+
+Run Entire list and info separately from quicksave. Match canonical worktree paths and persist only the selected exchange excerpt and session metadata in the local slot. This keeps unrelated history out of the picker and leaves saving available offline.
+
+Keep the checkout example outside the workspace with zero dependencies. Node 26 runs its intentionally failing TypeScript test directly. Vitest verifies the one-cent discrepancy and source location before the demo is published independently.

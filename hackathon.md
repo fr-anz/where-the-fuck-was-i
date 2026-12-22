@@ -1,21 +1,29 @@
-# Hold My Spot build log
+# Hackathon log
 
-## Day 1 · Local capture
+- **Project:** Hold My Spot
+- **Event:** Build Break
+- **What it does:** Local-first developer quicksave desktop app (Tauri and SQLite) that captures workspace context and shares reviewed live handoffs through Convex.
+- **Live app:** not deployed
+- **Repo:** none
+- **Frontend:** not deployed
+- **Convex deployment:** not deployed
+- **Components:** none
+- **Partner stack:** convex, entire
+- **Convex features:** schema, tables, indexes, queries, mutations, actions, realtime queries
+- **Auth:** none
+- **AI models:** none
+- **Started:** 2026-12-22T10:21:31Z
+- **Last updated:** 2026-12-22T10:38:24Z
 
-Run `pnpm install --frozen-lockfile` and `pnpm verify` with Node 26, pnpm 12, stable Rust with rustfmt and Clippy, Git and the Linux Tauri libraries listed in the CI workflow. Start the app with `pnpm desktop`. Enter an absolute project directory and optionally a file relative to the Git root or plain folder and its line. Save two projects, restart, select a slot with the arrow keys and resume in VS Code.
+## Partner evidence
 
-- Public checkout demo is pending. Record the repository, pinned SHA, source line, failing command and assertion here once verified.
-- Automated evidence lives in `apps/desktop/src-tauri/tests/local.rs` and `packages/shared/privacy.test.ts`. The Entire adapter covers absent CLI behavior. Worktree selection and a public example exchange are pending.
-- Keep private notes, credentials, audio and session dumps out of this log.
+- **Convex:** schema, indexes, handoff queries and mutations, internal provider action boundaries, and a realtime recipient viewer (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`)
+- **Entire:** optional local CLI session list/info lookup with canonical worktree matching, exchange selection, and local **Previously on…** clue persistence in the desktop app (`apps/desktop/src-tauri/src/entire.rs`, `apps/desktop/src-tauri/src/main.rs`, `apps/desktop/main.tsx`)
 
-## Day 2 · Voice and resume
+## Log
 
-Record consent, transcription, edit preservation and offline fallback evidence. Automatic editor capture and stale-file warnings are pending.
+### 2026-12-22 - f5ba426
+Scaffolded the pnpm workspace with a Tauri v2 desktop app, a read-only browser handoff viewer, shared Zod privacy schemas, and a local/CI verification gate. Implemented SQLite slot persistence, Git and non-Git workspace capture with SHA-256 file fingerprints, VS Code resume, and an optional local Entire CLI lookup (`apps/desktop/src-tauri/src/db.rs`, `apps/desktop/src-tauri/src/git.rs`, `apps/desktop/src-tauri/src/entire.rs`, `packages/shared/index.ts`). Added the Convex handoff table, `by_link` index, expiring link read/publish/claim/return/update/revoke functions, fail-closed internal action stubs, and the realtime viewer (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`). Convex features: schema, tables, indexes, queries, mutations, actions, realtime queries.
 
-## Day 3 · Live handoff
-
-Configure authentication and DEMO_REVISION on the Convex deployment. Use `pnpm exec convex dev` for backend development. Set VITE_CONVEX_URL in the web app environment and run `pnpm web` with a link fragment of the form `#<link>`. The viewer is read-only. Record claim, return, revocation and expiry in two windows. AssemblyAI and Daytona actions are disabled until implemented.
-
-## Day 4 · Rehearsal
-
-Add public demo links, Linux package, recovery timings and evidence of sandbox cleanup.
+### 2026-12-22 - working tree
+Added read-only Zed SQLite active workspace/file/cursor-line capture and `zeditor` resume, plus worktree-filtered Entire session listing, session info exchange selection, and **Previously on…** local clue persistence in the desktop UI (`apps/desktop/src-tauri/src/editor.rs`, `apps/desktop/src-tauri/src/entire.rs`, `apps/desktop/src-tauri/src/main.rs`, `apps/desktop/main.tsx`, `packages/shared/index.ts`). Added the zero-dependency checkout rounding demo reproducing the one-cent mismatch (`334 !== 335`) at `demo-checkout/src/cart.ts:12` (`demo-checkout/test/cart.test.ts`), verified by real Rust and Vitest integration tests (`apps/desktop/src-tauri/tests/local.rs`, `packages/shared/demo.test.ts`).
