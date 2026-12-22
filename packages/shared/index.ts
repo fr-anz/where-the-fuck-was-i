@@ -50,6 +50,7 @@ export const entireReference = z.strictObject({
 });
 export const slot = z.strictObject({
 	id: z.uuid(),
+	title: z.string().nullable().default(null),
 	timestamp: z.int(),
 	projectRoot: z.string(),
 	branch: z.string().nullable(),

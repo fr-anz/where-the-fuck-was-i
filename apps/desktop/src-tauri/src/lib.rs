@@ -25,6 +25,8 @@ pub struct Clue {
 #[serde(rename_all = "camelCase")]
 pub struct Slot {
     pub id: String,
+    #[serde(default)]
+    pub title: Option<String>,
     pub timestamp: i64,
     pub project_root: String,
     pub branch: Option<String>,

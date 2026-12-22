@@ -213,6 +213,9 @@ importers:
       '@tauri-apps/api':
         specifier: ^2
         version: 2.13.0
+      convex:
+        specifier: ^1.31.0
+        version: 1.52.0(react@19.3.1)
       react:
         specifier: ^19
         version: 19.3.1

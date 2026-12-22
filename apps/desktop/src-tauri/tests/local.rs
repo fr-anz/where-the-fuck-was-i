@@ -15,6 +15,12 @@ fn two_projects_survive_restart_edit_and_delete() -> anyhow::Result<()> {
         store.insert(&second)?;
     }
     assert_eq!(Store::open(&db)?.list()?, [second.clone(), first.clone()]);
+    rusqlite::Connection::open(&db)?.execute(
+        "UPDATE slots SET data=json_remove(data,'$.title') WHERE id=?",
+        [&first.id],
+    )?;
+    assert_eq!(Store::open(&db)?.list()?[1].title, None);
+    first.title = Some("Checkout".into());
     first.next_move = Some("Then round".into());
     first.clue = Some(Clue {
         session_id: "abc".into(),
@@ -98,9 +104,39 @@ fn git_status_and_hashes_follow_disk() -> anyhow::Result<()> {
     assert_eq!(s.untracked, ["src/new"]);
     assert_eq!(s.fingerprints.len(), 2);
     fs::write(root.join("cart file"), "later")?;
+    let inspection = git::inspect(&s)?;
+    assert!(inspection.has_uncommitted_changes);
+    assert_eq!(inspection.modified, ["cart file"]);
+    assert_eq!(inspection.unchanged, ["src/new"]);
+    assert_eq!(fs::read_to_string(root.join("cart file"))?, "later");
+    run(&["switch", "-c", "next"]);
+    run(&["add", "."]);
+    run(&[
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=test@example.org",
+        "commit",
+        "-m",
+        "new",
+    ]);
+    let head = run(&["rev-parse", "HEAD"]);
+    let inspection = git::inspect(&s)?;
+    assert!(inspection.head_changed && inspection.branch_changed);
+    assert!(!inspection.has_uncommitted_changes);
+    assert_eq!(run(&["branch", "--show-current"]), "next");
+    assert_eq!(run(&["rev-parse", "HEAD"]), head);
     assert_ne!(
         s.fingerprints["cart file"],
-        git::capture(root, None, None)?.fingerprints["cart file"]
+        git::capture(
+            root,
+            Some(Location {
+                path: "cart file".into(),
+                line: 1
+            }),
+            None
+        )?
+        .fingerprints["cart file"]
     );
     Ok(())
 }
@@ -293,5 +329,38 @@ fn zed_resume_uses_canonical_target_and_fallbacks() -> anyhow::Result<()> {
         format!("Open manually at {target}")
     );
     fs::write("completed", "ok")?;
+    Ok(())
+}
+
+#[test]
+fn stale_moved_and_missing_workspace_are_safe() -> anyhow::Result<()> {
+    let dir = tempdir()?;
+    let root = dir.path();
+    let file = root.join("original");
+    fs::write(&file, "one\ntwo\nthree")?;
+    let slot = git::capture(
+        root,
+        Some(Location {
+            path: "original".into(),
+            line: 3,
+        }),
+        Some("touch executed".into()),
+    )?;
+    assert!(!git::inspect(&slot)?.active_line_stale);
+    fs::write(&file, "one\ntwo\n")?;
+    let check = git::inspect(&slot)?;
+    assert!(check.active_line_stale);
+    assert_eq!(check.active_line_count, Some(2));
+    fs::rename(&file, root.join("moved"))?;
+    fs::create_dir(root.join("target"))?;
+    fs::write(root.join("target/skip"), "ignored")?;
+    std::os::unix::fs::symlink("/etc/passwd", root.join("outside"))?;
+    let check = git::inspect(&slot)?;
+    assert!(check.active_missing);
+    assert_eq!(check.missing, ["original"]);
+    assert_eq!(check.files, ["moved"]);
+    assert_eq!(fs::read_to_string(root.join("moved"))?, "one\ntwo\n");
+    dir.close()?;
+    assert!(!git::inspect(&slot)?.project_exists);
     Ok(())
 }

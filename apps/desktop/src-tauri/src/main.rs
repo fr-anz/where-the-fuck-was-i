@@ -66,13 +66,37 @@ async fn entire_session_info(root: String, id: String) -> Option<entire::EntireS
     .flatten()
 }
 #[tauri::command]
+async fn inspect_slot(slot: Slot) -> Result<git::WorkspaceInspection, String> {
+    tauri::async_runtime::spawn_blocking(move || run(|| git::inspect(&slot)))
+        .await
+        .map_err(|e| e.to_string())?
+}
+#[tauri::command]
 async fn resume(root: String, active: Location) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || run(|| Zed::resume(root.as_ref(), &active)))
         .await
         .map_err(|e| e.to_string())?
 }
 fn main() {
+    use tauri::webview::{PermissionKind, PermissionResponse};
     tauri::Builder::default()
+        .on_permission_request(|view, kind| {
+            if !matches!(kind, PermissionKind::Microphone) {
+                return PermissionResponse::Default;
+            }
+            let local = view.url().is_ok_and(|url| {
+                url.host_str() == Some("localhost")
+                    && (url.scheme() == "tauri"
+                        || (cfg!(debug_assertions)
+                            && url.scheme() == "http"
+                            && url.port() == Some(1420)))
+            });
+            if local && view.label() == "main" {
+                PermissionResponse::Allow
+            } else {
+                PermissionResponse::Deny
+            }
+        })
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -87,6 +111,7 @@ fn main() {
             detect_editor,
             entire_sessions,
             entire_session_info,
+            inspect_slot,
             resume
         ])
         .run(tauri::generate_context!())

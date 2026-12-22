@@ -66,6 +66,7 @@ impl Zed {
     }
 
     pub fn resume(root: &Path, loc: &Location) -> Result<String> {
+        anyhow::ensure!(loc.line > 0, "Invalid line");
         let file = git::local_file(&root.canonicalize()?, &loc.path)?;
         let target = format!("{}:{}", file.display(), loc.line);
         for binary in ["zeditor", "zed"] {

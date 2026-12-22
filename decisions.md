@@ -31,3 +31,11 @@ Read Zed’s stable SQLite database in read-only mode on request. Resolve saved 
 Run Entire list and info separately from quicksave. Match canonical worktree paths and persist only the selected exchange excerpt and session metadata in the local slot. This keeps unrelated history out of the picker and leaves saving available offline.
 
 Keep the checkout example outside the workspace with zero dependencies. Node 26 runs its intentionally failing TypeScript test directly. Vitest verifies the one-cent discrepancy and source location before the demo is published independently.
+
+## 2026-12-22 · Review voice clues before changing a slot
+
+Keep one clip in desktop memory for playback. Only Transcribe sends bytes to the public Convex action, which checks the size and uses the server’s AssemblyAI key. Keep audio out of slots and handoffs. Bind transcript review to the original slot ID and starting note. Only explicit application writes corrected text, so offline typing, late replies and slot changes leave drafts intact. The public action needs abuse controls before wider distribution.
+
+## 2026-12-22 · Inspect before resuming
+
+Read Git status with optional locks disabled and compare saved SHA-256 fingerprints against disk. Keep saved locations visible when a file moves or shrinks. Offer in-project paths and validate the canonical file again when opening Zed. Never restore file contents, change branches or interpret note text as a command.

@@ -10,6 +10,10 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { Voice } from "./Voice";
+import { Workspace } from "./Workspace";
+import { quicksaveGate, applyReview } from "./state";
+import { useRef } from "react";
 
 function Previously({
 	current,
@@ -126,16 +130,31 @@ function App() {
 	const [root, setRoot] = useState("");
 	const [path, setPath] = useState("");
 	const [line, setLine] = useState(1);
-	const [note, setNote] = useState("");
+	const [drafts, setDrafts] = useState<Record<string, string>>({});
+	const [title, setTitle] = useState("");
+	const [gate] = useState(quicksaveGate);
+	const form = useRef<HTMLFormElement>(null);
+	useEffect(() => {
+		function shortcut(e: KeyboardEvent) {
+			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+				e.preventDefault();
+				if (!e.repeat) form.current?.requestSubmit();
+			}
+		}
+		window.addEventListener("keydown", shortcut);
+		return () => window.removeEventListener("keydown", shortcut);
+	}, []);
 	const [busy, setBusy] = useState(false);
 	const [message, setMessage] = useState("");
 	const current = slots.find((s) => s.id === selected);
+	const draft = (s: Slot) => drafts[s.id] ?? s.nextMove ?? "";
+	const note = current ? draft(current) : (drafts[""] ?? "");
 	const select = useCallback((s?: Slot) => {
 		setSelected(s?.id ?? "");
 		setRoot(s?.projectRoot ?? "");
 		setPath(s?.active?.path ?? "");
 		setLine(s?.active?.line ?? 1);
-		setNote(s?.nextMove ?? "");
+		setTitle(s?.title ?? "");
 	}, []);
 	useEffect(() => {
 		invoke("list")
@@ -147,17 +166,20 @@ function App() {
 			.catch((error) => setMessage(String(error)));
 	}, [select]);
 	async function perform(action: () => Promise<string>) {
-		if (busy) return;
+		if (busy) return false;
 		setBusy(true);
 		try {
 			setMessage(await action());
+			return true;
 		} catch (error) {
 			setMessage(String(error));
+			return false;
 		} finally {
 			setBusy(false);
 		}
 	}
 	async function save() {
+		setMessage("Saving locally…");
 		const active = path ? location.parse({ path, line }) : null;
 		const saved = slot.parse(
 			await invoke("save", { root, active, nextMove: note || null }),
@@ -186,11 +208,17 @@ function App() {
 			? "Read saved location from Zed"
 			: "Read project from Zed. No active local file.";
 	}
-	async function edit(changes: Partial<Pick<Slot, "clue" | "nextMove">>) {
+	async function persist(updated: Slot) {
+		await invoke("update", { slot: updated });
+		setSlots(slots.map((s) => (s.id === updated.id ? updated : s)));
+	}
+	async function edit(
+		changes: Partial<Pick<Slot, "title" | "clue" | "nextMove">>,
+	) {
 		if (!current) return "Choose a slot";
 		const updated = { ...current, ...changes };
-		await invoke("update", { slot: updated });
-		setSlots(slots.map((s) => (s.id === selected ? updated : s)));
+		await persist(updated);
+		if ("title" in changes) return "Slot renamed";
 		return "clue" in changes
 			? updated.clue
 				? "Clue saved locally"
@@ -205,9 +233,12 @@ function App() {
 			</header>
 			<div className="layout">
 				<form
+					ref={form}
 					onSubmit={(e) => {
 						e.preventDefault();
-						perform(save);
+						gate(performance.now(), async () => {
+							await perform(save);
+						});
 					}}
 				>
 					<fieldset disabled={busy}>
@@ -215,7 +246,9 @@ function App() {
 							Next Move
 							<textarea
 								value={note}
-								onChange={(e) => setNote(e.target.value)}
+								onChange={(e) =>
+									setDrafts({ ...drafts, [selected]: e.target.value })
+								}
 								placeholder="What will you try next?"
 							/>
 						</label>
@@ -251,7 +284,7 @@ function App() {
 							Read from Zed
 						</button>
 						<button className="primary" type="submit">
-							Quicksave
+							Quicksave · Ctrl/⌘ S
 						</button>
 						{current && (
 							<button
@@ -262,36 +295,51 @@ function App() {
 							</button>
 						)}
 						<p role="status">{message}</p>
+					</fieldset>
+					<Voice
+						current={current}
+						slots={slots}
+						draft={draft}
+						busy={busy}
+						apply={(review) =>
+							perform(async () => {
+								const updated = applyReview(slots, review);
+								await persist(updated);
+								setDrafts({ ...drafts, [review.id]: review.text });
+								return "Transcript applied";
+							})
+						}
+					/>
+					<fieldset disabled={busy}>
 						{current && (
 							<section>
-								<h2>Saved location</h2>
-								<p>
-									{current.branch ??
-										current.head?.slice(0, 8) ??
-										"Local folder"}{" "}
-									· {current.changed.length} changed ·{" "}
-									{current.untracked.length} untracked
-								</p>
-								{current.active && (
-									<>
-										<p>
-											{current.active.path}:{current.active.line}
-										</p>
-										<button
-											type="button"
-											onClick={() =>
-												perform(() =>
-													invoke<string>("resume", {
-														root: current.projectRoot,
-														active: current.active,
-													}),
-												)
-											}
-										>
-											Resume in Zed
-										</button>
-									</>
-								)}
+								<label>
+									Slot title
+									<input
+										value={title}
+										onChange={(e) => setTitle(e.target.value)}
+									/>
+								</label>
+								<button
+									type="button"
+									onClick={() =>
+										perform(() => edit({ title: title.trim() || null }))
+									}
+								>
+									Rename
+								</button>
+								<Workspace
+									key={current.id}
+									slot={current}
+									open={(path, line) =>
+										perform(() =>
+											invoke<string>("resume", {
+												root: current.projectRoot,
+												active: { path, line },
+											}),
+										)
+									}
+								/>
 								<Previously
 									key={current.id}
 									current={current}
@@ -327,12 +375,18 @@ function App() {
 								}
 							}}
 						>
+							<b>Next Move · {s.nextMove || "Add a note"}</b>
 							<small>
 								Slot {slots.length - i} ·{" "}
 								{new Date(s.timestamp).toLocaleString()}
 							</small>
-							<b>{s.projectRoot.split("/").pop()}</b>
-							{s.nextMove}
+							<b>{s.title || s.projectRoot.split("/").pop()}</b>
+							<small>
+								Last open ·{" "}
+								{s.active ? `${s.active.path}:${s.active.line}` : "No file"}
+							</small>
+							{s.branch ?? s.head?.slice(0, 8) ?? "Local folder"} ·{" "}
+							{s.changed.length + s.untracked.length} changed
 						</button>
 					))}
 				</aside>

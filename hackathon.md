@@ -8,16 +8,17 @@
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** none
-- **Partner stack:** convex, entire
+- **Partner stack:** convex, assemblyai, entire
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, realtime queries
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-22T10:21:31Z
-- **Last updated:** 2026-12-22T10:38:24Z
+- **Last updated:** 2026-12-22T10:44:25Z
 
 ## Partner evidence
 
-- **Convex:** schema, indexes, handoff queries and mutations, internal provider action boundaries, and a realtime recipient viewer (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`)
+- **Convex:** schema, indexes, handoff queries and mutations, server-side transcription action, internal cloud launch stub, and a realtime recipient viewer (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`)
+- **AssemblyAI:** opt-in server-side voice clip upload and transcription polling via `ASSEMBLYAI_API_KEY` (`convex/assemblyai.ts`, `convex/providers.ts`, `apps/desktop/Voice.tsx`)
 - **Entire:** optional local CLI session list/info lookup with canonical worktree matching, exchange selection, and local **Previously on…** clue persistence in the desktop app (`apps/desktop/src-tauri/src/entire.rs`, `apps/desktop/src-tauri/src/main.rs`, `apps/desktop/main.tsx`)
 
 ## Log
@@ -25,5 +26,8 @@
 ### 2026-12-22 - f5ba426
 Scaffolded the pnpm workspace with a Tauri v2 desktop app, a read-only browser handoff viewer, shared Zod privacy schemas, and a local/CI verification gate. Implemented SQLite slot persistence, Git and non-Git workspace capture with SHA-256 file fingerprints, VS Code resume, and an optional local Entire CLI lookup (`apps/desktop/src-tauri/src/db.rs`, `apps/desktop/src-tauri/src/git.rs`, `apps/desktop/src-tauri/src/entire.rs`, `packages/shared/index.ts`). Added the Convex handoff table, `by_link` index, expiring link read/publish/claim/return/update/revoke functions, fail-closed internal action stubs, and the realtime viewer (`convex/schema.ts`, `convex/handoffs.ts`, `convex/providers.ts`, `apps/web/main.tsx`). Convex features: schema, tables, indexes, queries, mutations, actions, realtime queries.
 
-### 2026-12-22 - working tree
+### 2026-12-22 - 3fc4559
 Added read-only Zed SQLite active workspace/file/cursor-line capture and `zeditor` resume, plus worktree-filtered Entire session listing, session info exchange selection, and **Previously on…** local clue persistence in the desktop UI (`apps/desktop/src-tauri/src/editor.rs`, `apps/desktop/src-tauri/src/entire.rs`, `apps/desktop/src-tauri/src/main.rs`, `apps/desktop/main.tsx`, `packages/shared/index.ts`). Added the zero-dependency checkout rounding demo reproducing the one-cent mismatch (`334 !== 335`) at `demo-checkout/src/cart.ts:12` (`demo-checkout/test/cart.test.ts`), verified by real Rust and Vitest integration tests (`apps/desktop/src-tauri/tests/local.rs`, `packages/shared/demo.test.ts`).
+
+### 2026-12-22 - working tree
+Added slot renaming, duplicate-shortcut debounce, and a Next-Move-first save menu (`apps/desktop/main.tsx`, `apps/desktop/state.ts`, `apps/desktop/state.test.ts`). Added local push-to-talk recording with pre-record upload consent, local playback, opt-in server-side AssemblyAI v2 transcription through Convex (`convex/assemblyai.ts`, `convex/providers.ts`, `apps/desktop/Voice.tsx`), and edit-preserving transcript review bound to the original slot. Added read-only workspace drift inspection comparing branch, HEAD, uncommitted files, and SHA-256 fingerprints with stale-line detection and an in-project file picker for moved files (`apps/desktop/src-tauri/src/git.rs`, `apps/desktop/Workspace.tsx`, `apps/desktop/src-tauri/tests/local.rs`).

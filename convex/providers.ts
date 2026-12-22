@@ -1,15 +1,15 @@
+import { transcribeClip } from "./assemblyai";
+import { actionGeneric as action } from "convex/server";
 import {
 	internalActionGeneric as internalAction,
 	makeFunctionReference,
 } from "convex/server";
 import { v } from "convex/values";
 
-// Internal until upload consent, authentication and rate limits are wired.
-export const transcribe = internalAction({
+export const transcribe = action({
 	args: { clip: v.bytes() },
-	handler: async () => {
-		throw new Error("AssemblyAI is not configured");
-	},
+	handler: async (_, { clip }) =>
+		transcribeClip(clip, process.env.ASSEMBLYAI_API_KEY),
 });
 export const launch = internalAction({
 	args: { link: v.string() },

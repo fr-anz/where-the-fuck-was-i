@@ -22,3 +22,7 @@ form,aside,.row label{min-width:0}
 .history blockquote{margin:16px 0;padding-left:14px;border-left:3px solid #caf982;white-space:pre-wrap}
 .choice{display:block;width:100%;margin:8px 0;white-space:pre-wrap}
 button:disabled{opacity:.65;cursor:wait}
+audio{display:block;width:100%;margin:12px 0}
+.warnings{color:#ffcb91}
+.history p{line-height:1.45}
+section button{margin-bottom:6px}
