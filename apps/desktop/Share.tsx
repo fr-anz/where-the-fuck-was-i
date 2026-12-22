@@ -77,7 +77,7 @@ export function Share({ slot }: { slot: Slot }) {
 						makeFunctionReference<"mutation">("handoffs:update"),
 						{ link, ownerToken, payload: preview.data },
 					);
-					setMessage("Recipient preview sent.");
+					setMessage("Updated");
 				}
 			} else if (preview.success) {
 				const result = await client.mutation(publish, {
@@ -96,18 +96,12 @@ export function Share({ slot }: { slot: Slot }) {
 	}
 	return (
 		<fieldset className="history share" disabled={busy}>
-			<legend>Hand off</legend>
-			<p>
-				Excluded by default — absolute paths, credentials, raw audio,
-				screenshots, terminal history, local diffs and raw Entire sessions.
-				Review all text before sharing.
-			</p>
 			<label>
 				Title
 				<input value={draft.title} onChange={(e) => setTitle(e.target.value)} />
 			</label>
 			<label>
-				Next Move
+				Next move
 				<textarea
 					value={draft.nextMove}
 					onChange={(e) => setNext(e.target.value)}
@@ -125,7 +119,9 @@ export function Share({ slot }: { slot: Slot }) {
 							setSelected(copy);
 						}}
 					/>
-					{path}:{line}
+					<code>
+						{path}:{line}
+					</code>
 				</label>
 			))}
 			{slot.clue && (
@@ -137,12 +133,12 @@ export function Share({ slot }: { slot: Slot }) {
 							setExcerpt(e.target.checked ? slot.clue?.excerpt : undefined)
 						}
 					/>
-					Include reviewed Entire excerpt
+					Include excerpt
 				</label>
 			)}
 			{excerpt !== undefined && (
 				<label>
-					Reviewed excerpt
+					Excerpt
 					<textarea
 						value={excerpt}
 						onChange={(e) => setExcerpt(e.target.value)}
@@ -150,29 +146,10 @@ export function Share({ slot }: { slot: Slot }) {
 				</label>
 			)}
 			<label>
-				Public demo revision
+				Revision
 				<input value={revision} onChange={(e) => setRevision(e.target.value)} />
 			</label>
-			<h2>Recipient preview</h2>
-			{preview.success ? (
-				<article>
-					<h3>{preview.data.title}</h3>
-					<h2>Next Move</h2>
-					<p>{preview.data.nextMove}</p>
-					{preview.data.locations.map(({ path, line }) => (
-						<code key={path}>
-							{path}:{line}
-						</code>
-					))}
-					{preview.data.reviewedExcerpt && (
-						<blockquote>{preview.data.reviewedExcerpt}</blockquote>
-					)}
-					<p>
-						Demo revision <code>{preview.data.demoRevision}</code>
-					</p>
-					<p>Local uncommitted edits stay on the original machine.</p>
-				</article>
-			) : (
+			{!preview.success && (
 				<p className="warnings">
 					Check{" "}
 					{[
@@ -180,8 +157,6 @@ export function Share({ slot }: { slot: Slot }) {
 							preview.error.issues.map((issue) => issue.path.join(".")),
 						),
 					].join(", ")}
-					. Use single lines of 1–500 characters, no private paths, secrets or
-					diffs, up to 20 relative files and a full lowercase commit SHA.
 				</p>
 			)}
 			{grant && (
@@ -195,22 +170,35 @@ export function Share({ slot }: { slot: Slot }) {
 							onFocus={(e) => e.target.select()}
 						/>
 					</label>
-					<button type="button" onClick={() => send(true)}>
-						Revoke link
+					<button
+						type="button"
+						onClick={async () => {
+							try {
+								await navigator.clipboard.writeText(`${web}/#${grant.link}`);
+								setMessage("Copied");
+							} catch {
+								setMessage("Copy unavailable");
+							}
+						}}
+					>
+						Copy
+					</button>
+					<button type="button" className="revoke" onClick={() => send(true)}>
+						Revoke
 					</button>
 				</>
 			)}
 			{url && web ? (
 				<button
-					className="primary"
+					className="publish"
 					type="button"
 					disabled={!preview.success}
 					onClick={() => send()}
 				>
-					{grant ? "Push updated Next Move" : "Publish handoff"}
+					{grant ? "Update" : "Publish"}
 				</button>
 			) : (
-				<p>Sharing offline. Configure VITE_CONVEX_URL and VITE_WEB_URL.</p>
+				<p>Sharing offline</p>
 			)}
 			<p role="status">{message}</p>
 		</fieldset>

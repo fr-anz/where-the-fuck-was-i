@@ -12,7 +12,7 @@ import {
 	type FunctionReturnType,
 	makeFunctionReference,
 } from "convex/server";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import type { read } from "../../convex/handoffs";
 import "./style.css";
@@ -25,11 +25,11 @@ const readSlot = makeFunctionReference<
 	>
 >("handoffs:read");
 const status = {
-	idle: "Ready to launch",
-	launching: "Launching sandbox…",
-	running_test: "Running checkout test…",
-	ready: "Sandbox ready",
-	failed: "Failed — handoff still readable",
+	idle: "",
+	launching: "Launching…",
+	running_test: "Running…",
+	ready: "Ready",
+	failed: "Failed",
 	stopped: "Stopped",
 };
 function Viewer({ link }: { link: string }) {
@@ -48,6 +48,12 @@ function Viewer({ link }: { link: string }) {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
 	const [draft, setDraft] = useState<string>();
+	const editor = useRef<HTMLTextAreaElement>(null);
+	const target = row?.cloud?.sourceLine;
+	useEffect(() => {
+		if (editor.current && target)
+			editor.current.scrollTop = Math.max(0, target - 6) * 22;
+	}, [target]);
 	const expires = row?.expiresAt;
 	useEffect(() => {
 		if (!expires) return;
@@ -91,27 +97,14 @@ function Viewer({ link }: { link: string }) {
 	return (
 		<main>
 			<header>
-				<strong>Hold My Spot</strong>
-				<span>{claimed ? "Claimed" : "Available"}</span>
-				<time>
-					Expires in {Math.floor(remaining / 60)}:
-					{String(remaining % 60).padStart(2, "0")}
-				</time>
-			</header>
-			<h1>{title}</h1>
-			<section>
-				<h2>Next Move</h2>
-				<p className="move">{nextMove}</p>
-				{locations.map((l) => (
-					<code key={`${l.path}:${l.line}`}>
-						{l.path}:{l.line}
-					</code>
-				))}
-				{reviewedExcerpt && <blockquote>{reviewedExcerpt}</blockquote>}
-				<p>
-					Demo revision <code>{demoRevision}</code>
-				</p>
-				<aside>Local uncommitted edits stay on the original machine.</aside>
+				<strong className="brand">Hold My Spot</strong>
+				<span>
+					<time title="Time remaining">
+						{remaining >= 60
+							? `${Math.ceil(remaining / 60)}m`
+							: `${remaining}s`}
+					</time>
+				</span>
 				{!claimed ? (
 					<button
 						type="button"
@@ -124,7 +117,7 @@ function Viewer({ link }: { link: string }) {
 							})
 						}
 					>
-						Claim slot
+						Claim
 					</button>
 				) : token ? (
 					<button
@@ -139,53 +132,62 @@ function Viewer({ link }: { link: string }) {
 							})
 						}
 					>
-						Return slot
+						Return
 					</button>
 				) : (
-					<p>Another window holds this slot. You can follow along here.</p>
+					<p>Claimed</p>
 				)}
+			</header>
+			<section className="dossier">
+				<h1>{title}</h1>
+
+				<p className="move">{nextMove}</p>
+				<div className="meta">
+					{locations.map((l) => (
+						<code key={l.path}>
+							{l.path}:{l.line} ·{" "}
+						</code>
+					))}
+					<code title={demoRevision}>{demoRevision.slice(0, 7)}</code>
+				</div>
+				{reviewedExcerpt && <blockquote>{reviewedExcerpt}</blockquote>}
 			</section>
-			<section>
-				<h2>Continue in Cloud</h2>
-				<p role="status">{status[phase]}</p>
-				{cloud?.error && <p className="warn">{cloud.error}</p>}
-				{(phase === "idle" || phase === "failed") && (
-					<button
-						type="button"
-						disabled={busy || locked}
-						onClick={() =>
-							perform(async () => {
-								await launch(access);
-								setDraft(undefined);
-							})
-						}
-					>
-						{phase === "failed" ? "Retry" : "Continue in Cloud"}
-					</button>
-				)}
-				{cloud?.sourceCode && (
-					<>
-						<label htmlFor="source">
-							{cloud.sourceFile} <mark>Line {cloud.sourceLine}</mark>
-						</label>
-						<textarea
-							id="source"
-							wrap="off"
-							spellCheck={false}
-							rows={16}
-							value={sourceCode}
-							readOnly={busy || locked || phase !== "ready"}
-							onChange={(e) => setDraft(e.target.value)}
-						/>
-						<small>
-							Edits and output are visible to everyone with this link.
-						</small>
+			<section className="cloud">
+				<div className="row">
+					<code>
+						{cloud?.sourceFile
+							? `${cloud.sourceFile}:${cloud.sourceLine}`
+							: locations[0] && `${locations[0].path}:${locations[0].line}`}
+					</code>
+					<span role="status">
+						{phase === "ready" && cloud?.testPassed !== undefined
+							? cloud.testPassed
+								? "Passed"
+								: "Failed"
+							: status[phase]}
+					</span>
+					{(phase === "idle" || phase === "failed") && (
 						<button
 							type="button"
+							className="primary"
+							disabled={busy || locked}
+							onClick={() =>
+								perform(async () => {
+									await launch(access);
+									setDraft(undefined);
+								})
+							}
+						>
+							{phase === "failed" ? "Retry" : "Continue in Cloud"}
+						</button>
+					)}
+					{cloud?.sourceCode && phase === "ready" && (
+						<button
+							type="button"
+							className="primary"
 							disabled={
 								busy ||
 								locked ||
-								phase !== "ready" ||
 								!sourceCode.trim() ||
 								new TextEncoder().encode(sourceCode).length > 32768
 							}
@@ -196,15 +198,57 @@ function Viewer({ link }: { link: string }) {
 								})
 							}
 						>
-							Save fix &amp; rerun test
+							Save &amp; rerun
 						</button>
-						<h3 className={cloud.testPassed ? "pass" : "warn"}>
-							{cloud.testPassed ? "Passed" : "Failed"} · checkout test
-						</h3>
-						<pre>{cloud.testOutput}</pre>
+					)}
+				</div>
+				{cloud?.error && <p className="warn">{cloud.error}</p>}
+				{cloud?.sourceCode && (
+					<>
+						<div className="editor">
+							<div className="lines" aria-hidden="true">
+								{sourceCode
+									.split("\n")
+									.map((_, i) => i + 1)
+									.map((n) => (
+										<div key={n} className={n === target ? "target" : ""}>
+											{n}
+										</div>
+									))}
+							</div>
+							<textarea
+								ref={editor}
+								onScroll={(e) => {
+									const gutter = e.currentTarget.previousElementSibling;
+									if (gutter) gutter.scrollTop = e.currentTarget.scrollTop;
+								}}
+								id="source"
+								aria-label="Source code"
+								style={{
+									backgroundPositionY: target
+										? `${(target - 1) * 22}px`
+										: "-22px",
+								}}
+								wrap="off"
+								spellCheck={false}
+								rows={16}
+								value={sourceCode}
+								readOnly={busy || locked || phase !== "ready"}
+								onChange={(e) => setDraft(e.target.value)}
+							/>
+						</div>
+						{cloud.testPassed !== undefined && (
+							<pre className={cloud.testPassed ? "pass" : "warn"}>
+								{cloud.testPassed ? "✓ Passed" : "✖ Failed"}
+								{cloud.testOutput &&
+									`
+${cloud.testOutput}`}
+							</pre>
+						)}
 					</>
 				)}
 			</section>
+			<footer>Pinned demo · local edits stay local</footer>
 			{error && (
 				<p role="alert" className="warn">
 					{error}

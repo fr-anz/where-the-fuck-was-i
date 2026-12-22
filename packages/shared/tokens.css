@@ -1,0 +1,109 @@
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+:root {
+	--paper: #fff;
+	--stone: #f5f4f0;
+	--selected: #eae8e2;
+	--ink: #18181b;
+	--secondary: #63636a;
+	--accent: #d9481e;
+	--seam: 1px solid rgba(0, 0, 0, 0.08);
+	--mono: "JetBrains Mono Variable", monospace;
+	font:
+		13px / 1.5 "Plus Jakarta Sans Variable",
+		system-ui,
+		sans-serif;
+	background: var(--paper);
+	color: var(--ink);
+	color-scheme: light;
+}
+* {
+	box-sizing: border-box;
+}
+[hidden],
+[role="status"]:empty {
+	display: none !important;
+}
+body,
+h1,
+p,
+blockquote,
+pre,
+fieldset {
+	margin: 0;
+}
+body {
+	overflow-wrap: anywhere;
+}
+fieldset {
+	min-width: 0;
+	border: none;
+	padding: 0;
+}
+code,
+pre {
+	font: 12px / 1.6 var(--mono);
+}
+input,
+textarea,
+button,
+kbd {
+	font: inherit;
+	color: inherit;
+	border: 0;
+	min-width: 0;
+}
+button {
+	font-weight: 600;
+	cursor: pointer;
+	border-radius: 6px;
+	background: var(--stone);
+	padding: 5px 10px;
+	white-space: nowrap;
+}
+button:hover:enabled,
+button[aria-expanded="true"],
+button[aria-pressed="true"] {
+	background: var(--selected);
+}
+button:disabled {
+	cursor: default;
+	opacity: 0.55;
+}
+button.primary,
+button.primary:hover:enabled {
+	background: var(--accent);
+	color: white;
+	padding-inline: 13px;
+}
+button.primary:hover:enabled {
+	filter: brightness(0.9);
+}
+:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+}
+small,
+kbd,
+time,
+label,
+[role="status"],
+::placeholder {
+	font-size: 12.5px;
+	color: var(--secondary);
+}
+.row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+blockquote {
+	white-space: pre-wrap;
+	border-left: 2px solid var(--selected);
+	padding-left: 14px;
+	margin-top: 16px;
+	color: var(--secondary);
+	font-size: 14px;
+	line-height: 1.6;
+}

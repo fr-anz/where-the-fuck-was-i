@@ -47,3 +47,7 @@ Replace sign-in with separate one-hour link, owner and claimant capabilities. Co
 Use one private Daytona sandbox per active demo. Reserve launches atomically, pin the public repository and revision on the server, and recheck access after creation and execution. Send editable cart code as data to a fixed write command. Running the test executes recipient code inside the sandbox, so keep secrets outside it and restrict demo link distribution. Retry removal on provider errors.
 
 Both Vite apps read public settings from the workspace root. The environment template separates these from AssemblyAI and Daytona credentials configured on the Convex deployment.
+
+## 2026-12-22 · Put the next move first
+
+Use the [native utility layout](docs/BrandKit.md) across desktop and web. Keep the note and Resume visible while secondary tools open on demand. Put upload consent beside Transcribe and keep the pinned demo boundary beside the cloud editor. Bundle both fonts locally for offline use.

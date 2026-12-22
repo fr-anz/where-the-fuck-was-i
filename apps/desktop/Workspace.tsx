@@ -18,8 +18,15 @@ type Inspection = {
 export function Workspace({
 	slot,
 	open,
+	visible,
+	onDrift,
+	onStale,
 }: {
 	slot: Slot;
+	visible: boolean;
+	onDrift: (label: string) => void;
+	onStale: (value: boolean) => void;
+
 	open: (path: string, line: number) => void;
 }) {
 	const [data, setData] = useState<Inspection>();
@@ -30,11 +37,38 @@ export function Workspace({
 	useEffect(() => {
 		let live = true;
 		setData(undefined);
+		onStale(false);
+		onDrift("");
 		setError("");
 		setPath("");
 		invoke<Inspection>("inspect_slot", { slot: snapshot })
 			.then((result) => {
-				if (live) setData(result);
+				if (live) {
+					setData(result);
+					onDrift(
+						!result.projectExists
+							? "Project missing"
+							: result.activeMissing
+								? "File missing"
+								: result.activeLineStale
+									? "Line moved"
+									: result.missing.length
+										? `${result.missing.length} missing`
+										: result.modified.length
+											? `${result.modified.length} modified`
+											: result.branchChanged
+												? "Branch changed"
+												: result.headChanged
+													? "HEAD changed"
+													: "",
+					);
+					onStale(
+						result.projectExists &&
+							(result.activeLineStale || result.activeMissing),
+					);
+					if (result.activeLineStale && snapshot.active)
+						setPath(snapshot.active.path);
+				}
 			})
 			.catch((e) => {
 				if (live) setError(String(e));
@@ -42,25 +76,25 @@ export function Workspace({
 		return () => {
 			live = false;
 		};
-	}, [snapshot]);
+	}, [snapshot, onStale, onDrift]);
 	const { active } = slot;
 	const stale = data?.activeMissing || data?.activeLineStale;
 	return (
-		<section>
-			<h2>Saved location</h2>
-			<p>
-				{slot.projectRoot} · {slot.branch ?? "Local"} · {slot.head?.slice(0, 8)}
-			</p>
-			{active && (
+		<section hidden={!visible}>
+			<div className="row">
 				<p>
-					<strong>
-						{active.path}:{active.line}
-					</strong>
+					<code>{slot.projectRoot}</code>
+					{slot.head && (
+						<>
+							{" "}
+							· <code>{slot.head.slice(0, 8)}</code>
+						</>
+					)}
 				</p>
-			)}
-			<button type="button" onClick={() => setSnapshot({ ...slot })}>
-				Re-check workspace
-			</button>
+				<button type="button" onClick={() => setSnapshot({ ...slot })}>
+					Refresh
+				</button>
+			</div>
 			{!data && <p role="status">{error || "Checking workspace…"}</p>}
 			{data &&
 				(!data.projectExists ? (
@@ -80,88 +114,82 @@ export function Workspace({
 									{data.current.head?.slice(0, 8) ?? "unavailable"}.
 								</p>
 							)}
-							{data.hasUncommittedChanges && (
-								<p>
-									Uncommitted work · {data.current.changed.length} changed ·{" "}
-									{data.current.untracked.length} untracked. Opening files
-									preserves edits.
-								</p>
-							)}
-							{data.modified.map((p) => (
-								<p key={p}>Since you left, {p} changed on disk.</p>
-							))}
-							{data.missing.map((p) => (
-								<p key={p}>{p} is missing.</p>
-							))}
 						</div>
-						{active &&
-							(stale ? (
-								<>
-									<p>
-										{data.activeMissing
-											? "Saved file moved or missing."
-											: `Saved line is stale. File now has ${data.activeLineCount} lines.`}
-									</p>
-									<label>
-										Project file
-										<input
-											list="files"
-											value={path}
-											placeholder="Choose or enter relative path"
-											onChange={(e) => setPath(e.target.value)}
-										/>
-										<datalist id="files">
-											{data.files.map((p) => (
-												<option key={p} value={p}>
-													{p}
-												</option>
-											))}
-										</datalist>
-									</label>
-									<label>
-										Open at line
-										<input
-											type="number"
-											min="1"
-											value={line}
-											onChange={(e) => setLine(Number(e.target.value))}
-										/>
-									</label>
-									<button
-										type="button"
-										disabled={!path || line < 1}
-										onClick={() => open(path, line)}
-									>
-										Open selected file
-									</button>
-								</>
-							) : (
+						{active && stale && (
+							<>
+								<p>
+									{data.activeMissing
+										? "Saved file moved or missing."
+										: `Saved line is stale. File now has ${data.activeLineCount} lines.`}
+								</p>
+								<label>
+									Project file
+									<input
+										id="relocate"
+										list="files"
+										value={path}
+										placeholder="Choose or enter relative path"
+										onChange={(e) => setPath(e.target.value)}
+									/>
+									<datalist id="files">
+										{data.files.map((p) => (
+											<option key={p} value={p}>
+												{p}
+											</option>
+										))}
+									</datalist>
+								</label>
+								<label>
+									Open at line
+									<input
+										type="number"
+										min="1"
+										value={line}
+										onChange={(e) => setLine(Number(e.target.value))}
+									/>
+								</label>
 								<button
 									type="button"
-									onClick={() => open(active.path, active.line)}
+									disabled={!path || line < 1}
+									onClick={() => open(path, line)}
 								>
-									Resume in Zed
+									Open selected file
 								</button>
-							))}
+							</>
+						)}
 						{[
 							...new Set([
+								...data.modified,
+								...data.missing,
+								...data.current.changed,
+								...data.current.untracked,
 								...slot.changed,
 								...slot.untracked,
 								...Object.keys(slot.fingerprints),
 							]),
-						]
-							.filter((p) => p !== active?.path)
-							.map((p) => (
+						].map((p) => (
+							<div className="row file" key={p}>
+								<code>{p}</code>
+								<small>
+									{data.missing.includes(p)
+										? "Missing"
+										: data.modified.includes(p)
+											? "Modified"
+											: data.current.untracked.includes(p)
+												? "Untracked"
+												: data.current.changed.includes(p)
+													? "Changed"
+													: "Saved"}
+								</small>
 								<button
-									className="choice"
-									key={p}
 									type="button"
 									disabled={data.missing.includes(p)}
 									onClick={() => open(p, 1)}
 								>
-									Open {p}:1
+									Open
 								</button>
-							))}
+							</div>
+						))}
 					</>
 				))}
 		</section>

@@ -18,16 +18,19 @@ export function Voice({
 	draft,
 	apply,
 	busy,
+	onRecording,
 }: {
 	current?: Slot;
 	slots: Slot[];
 	draft: (s: Slot) => string;
 	busy: boolean;
+	onRecording: (value: boolean) => void;
 	apply: (review: VoiceTarget & { text: string }) => Promise<boolean>;
 }) {
 	const [clip, setClip] = useState<{ blob: Blob; src: string }>();
 	const recorder = useRef<MediaRecorder | null>(null);
 	const [phase, setPhase] = useState("idle");
+	useEffect(() => onRecording(phase === "recording"), [phase, onRecording]);
 	const [status, setStatus] = useState("");
 	const [result, setResult] = useState<{
 		target: VoiceTarget;
@@ -58,7 +61,7 @@ export function Voice({
 			const chunks: Blob[] = [];
 			mic.ondataavailable = (e) => chunks.push(e.data);
 			mic.onerror = () => {
-				setStatus("Recording failed. You can still type.");
+				setStatus("Recording failed.");
 				mic.stream.getTracks().forEach((track) => {
 					track.stop();
 				});
@@ -70,7 +73,7 @@ export function Voice({
 				});
 				const blob = new Blob(chunks, { type: mic.mimeType });
 				if (blob.size) setClip({ blob, src: URL.createObjectURL(blob) });
-				else setStatus("No audio captured. You can still type.");
+				else setStatus("No audio captured.");
 				setPhase("idle");
 			};
 			mic.start();
@@ -80,17 +83,17 @@ export function Voice({
 				track.stop();
 			});
 			setPhase("idle");
-			setStatus("Microphone unavailable. You can still type.");
+			setStatus("Microphone unavailable.");
 		}
 	}
 	async function transcribe() {
 		if (!clip || !current) return;
 		if (clip.blob.size > 10 * 1024 * 1024) {
-			setStatus("Clip exceeds 10 MB. Discard it and record a shorter clue.");
+			setStatus("Clip exceeds 10 MB. ");
 			return;
 		}
 		if (!url || !navigator.onLine) {
-			setStatus("Offline or transcription unconfigured. Keep typing locally.");
+			setStatus("Offline or transcription unconfigured.");
 			return;
 		}
 		const target = { id: current.id, note: draft(current) };
@@ -122,12 +125,7 @@ export function Voice({
 		);
 	const review = resolution?.review;
 	return (
-		<section className="history">
-			<h2>Voice clue</h2>
-			<p>
-				Record for local playback on this laptop. Only Transcribe sends this
-				clip through Convex to AssemblyAI. Raw audio never enters a handoff.
-			</p>
+		<section className="history tape">
 			{phase === "recording" ? (
 				<button
 					type="button"
@@ -136,7 +134,7 @@ export function Voice({
 						recorder.current?.stop();
 					}}
 				>
-					Stop recording
+					Stop
 				</button>
 			) : (
 				!clip && (
@@ -152,13 +150,16 @@ export function Voice({
 					</audio>
 					{!current && <p>Quicksave or choose a slot to transcribe.</p>}
 					{!review && (
-						<button
-							type="button"
-							disabled={!current || phase !== "idle"}
-							onClick={transcribe}
-						>
-							Transcribe
-						</button>
+						<>
+							<button
+								type="button"
+								disabled={!current || phase !== "idle"}
+								onClick={transcribe}
+							>
+								Transcribe
+							</button>
+							<small>Uploads clip to AssemblyAI</small>
+						</>
 					)}
 					<button
 						type="button"
@@ -169,7 +170,7 @@ export function Voice({
 							setStatus("");
 						}}
 					>
-						Discard clip and review
+						Discard
 					</button>
 				</>
 			)}
@@ -177,7 +178,7 @@ export function Voice({
 			{review && (
 				<>
 					<label>
-						Transcript review ·{" "}
+						Transcript ·{" "}
 						{original ? original.title || original.projectRoot : "Deleted slot"}{" "}
 						· {original && new Date(original.timestamp).toLocaleString()}
 						<textarea
@@ -194,7 +195,7 @@ export function Voice({
 					{resolution.conflict && (
 						<p>
 							The slot or note changed. Your edits are intact. Applying replaces
-							the original slot’s Next Move.
+							the original slot’s next move.
 						</p>
 					)}
 					<button
@@ -208,7 +209,7 @@ export function Voice({
 							}
 						}}
 					>
-						Apply to original slot
+						Apply
 					</button>
 				</>
 			)}

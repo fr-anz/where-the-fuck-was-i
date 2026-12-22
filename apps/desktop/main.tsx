@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Share } from "./Share";
 import "./style.css";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { applyReview, quicksaveGate } from "./state";
 import { Voice } from "./Voice";
 import { Workspace } from "./Workspace";
@@ -49,27 +49,29 @@ function Previously({
 					await invoke("entire_sessions", { root }),
 				);
 				setSessions(result.sessions);
-				if (!result.available)
-					setStatus("Entire is unavailable. Your slot is saved locally.");
+				if (!result.available) setStatus("Entire unavailable");
 				else if (!result.sessions.length)
 					setStatus("No Entire sessions for this worktree.");
 			}
 		} catch {
-			setStatus("Couldn’t read Entire history. Your slot is saved locally.");
+			setStatus("Couldn’t read Entire history");
 		} finally {
 			setLoading(false);
 		}
 	}
 	return (
 		<section className="history">
-			<h2>Previously on…</h2>
 			{clue && (
 				<>
 					<p>
 						{clue.agent} · {clue.sessionId}
 					</p>
 					{clue.checkpoint && <p>Checkpoint {clue.checkpoint}</p>}
-					{clue.files.length > 0 && <p>Files · {clue.files.join(", ")}</p>}
+					{clue.files.length > 0 && (
+						<p>
+							Files · <code>{clue.files.join(", ")}</code>
+						</p>
+					)}
 					<blockquote>{clue.excerpt}</blockquote>
 					<button type="button" onClick={() => update(null)}>
 						Clear clue
@@ -77,7 +79,7 @@ function Previously({
 				</>
 			)}
 			<button type="button" disabled={loading} onClick={() => load()}>
-				Load Entire sessions
+				Load sessions
 			</button>
 			<p role="status">{loading ? "Reading local history…" : status}</p>
 			{sessions.map((s) => (
@@ -93,39 +95,52 @@ function Previously({
 					{s.agent} · {s.sessionId} {s.updatedAt}
 				</button>
 			))}
-			{detail && detail.exchanges.length > 0 && (
-				<>
-					<h2>{clue ? "Replace" : "Attach"} local clue</h2>
-					{detail.exchanges.map((exchange) => (
-						<button
-							type="button"
-							className="choice"
-							key={exchange.id}
-							onClick={() =>
-								update({
-									agent: detail.agent,
-									sessionId: detail.sessionId,
-									files: detail.files,
-									checkpoint:
-										detail.checkpoint ??
-										sessions.find((s) => s.sessionId === detail.sessionId)
-											?.checkpoint ??
-										null,
-									excerpt: exchange.excerpt,
-								})
-							}
-						>
-							<b>{exchange.label}</b>
-							{exchange.excerpt}
-						</button>
-					))}
-				</>
-			)}
+			{detail &&
+				detail.exchanges.length > 0 &&
+				detail.exchanges.map((exchange) => (
+					<button
+						type="button"
+						className="choice"
+						key={exchange.id}
+						onClick={() =>
+							update({
+								agent: detail.agent,
+								sessionId: detail.sessionId,
+								files: detail.files,
+								checkpoint:
+									detail.checkpoint ??
+									sessions.find((s) => s.sessionId === detail.sessionId)
+										?.checkpoint ??
+									null,
+								excerpt: exchange.excerpt,
+							})
+						}
+					>
+						<b>{exchange.label}</b>
+						{exchange.excerpt}
+					</button>
+				))}
 		</section>
 	);
 }
 
+function age(timestamp: Slot["timestamp"], now: number) {
+	const minutes = Math.floor((now - new Date(timestamp).getTime()) / 60000);
+	if (minutes < 1) return "now";
+	if (minutes < 60) return `${minutes}m`;
+	if (minutes < 1440) return `${Math.floor(minutes / 60)}h`;
+	return `${Math.floor(minutes / 1440)}d`;
+}
 function App() {
+	const [panel, setPanel] = useState("");
+	const [editing, setEditing] = useState(false);
+	const [stale, setStale] = useState(false);
+	const [recording, setRecording] = useState(false);
+	const [now, setNow] = useState(Date.now);
+	useEffect(() => {
+		const timer = setInterval(() => setNow(Date.now()), 30000);
+		return () => clearInterval(timer);
+	}, []);
 	const [slots, setSlots] = useState<Slot[]>([]);
 	const [selected, setSelected] = useState("");
 	const [root, setRoot] = useState("");
@@ -151,6 +166,9 @@ function App() {
 	const draft = (s: Slot) => drafts[s.id] ?? s.nextMove ?? "";
 	const note = current ? draft(current) : (drafts[""] ?? "");
 	const select = useCallback((s?: Slot) => {
+		setMessage("");
+		setEditing(false);
+		setPanel("");
 		setSelected(s?.id ?? "");
 		setRoot(s?.projectRoot ?? "");
 		setPath(s?.active?.path ?? "");
@@ -187,7 +205,7 @@ function App() {
 		);
 		setSlots([saved, ...slots]);
 		select(saved);
-		return "Saved on this laptop";
+		return "";
 	}
 	async function remove() {
 		await invoke("delete", { id: selected });
@@ -200,14 +218,14 @@ function App() {
 		const capture = editorCapture
 			.nullable()
 			.parse(await invoke("detect_editor", { root: null }));
-		if (!capture)
-			return "No local Zed workspace found. Enter a directory to save manually.";
+		if (!capture) return "No Zed workspace found";
+		setEditing(true);
 		setRoot(capture.projectRoot);
 		setPath(capture.active?.path ?? "");
 		setLine(capture.active?.line ?? 1);
 		return capture.active
 			? "Read saved location from Zed"
-			: "Read project from Zed. No active local file.";
+			: "No active file in Zed";
 	}
 	async function persist(updated: Slot) {
 		await invoke("update", { slot: updated });
@@ -219,144 +237,67 @@ function App() {
 		if (!current) return "Choose a slot";
 		const updated = { ...current, ...changes };
 		await persist(updated);
-		if ("title" in changes) return "Slot renamed";
+		if ("title" in changes) {
+			setTitle(updated.title ?? "");
+			return "";
+		}
 		return "clue" in changes
 			? updated.clue
 				? "Clue saved locally"
 				: "Clue cleared"
 			: "Next move updated";
 	}
+	const dirty =
+		current &&
+		(note !== (current.nextMove ?? "") || title !== (current.title ?? ""));
+	const active = current?.active;
+	const [drift, setDrift] = useState("");
+	const expanded = editing || !current;
+	function toggle(name: string) {
+		setEditing(false);
+		setPanel(panel === name ? "" : name);
+	}
+	const noteField = useRef<HTMLTextAreaElement>(null);
+	useLayoutEffect(() => {
+		const field = noteField.current;
+		if (!field || field.value !== note) return;
+		function fit() {
+			if (!field) return;
+			field.style.height = "auto";
+			field.style.height = `${field.scrollHeight}px`;
+		}
+		fit();
+		window.addEventListener("resize", fit);
+		return () => window.removeEventListener("resize", fit);
+	}, [note]);
+	function open(path: string, line: number) {
+		if (current)
+			perform(() =>
+				invoke<string>("resume", {
+					root: current.projectRoot,
+					active: { path, line },
+				}),
+			);
+	}
+	function revealWorkspace() {
+		setEditing(false);
+		setPanel("Files");
+		requestAnimationFrame(() => document.getElementById("relocate")?.focus());
+	}
 	return (
 		<main>
-			<header>
-				<strong>WHERE THE FUCK WAS I?</strong>
-				<span>Hold My Spot / Local</span>
-			</header>
-			<div className="layout">
-				<form
-					ref={form}
-					onSubmit={(e) => {
-						e.preventDefault();
-						gate(performance.now(), async () => {
-							await perform(save);
-						});
-					}}
-				>
-					<fieldset disabled={busy}>
-						<label>
-							Next Move
-							<textarea
-								value={note}
-								onChange={(e) =>
-									setDrafts({ ...drafts, [selected]: e.target.value })
-								}
-								placeholder="What will you try next?"
-							/>
-						</label>
-						<label>
-							Project directory
-							<input
-								required
-								placeholder="/home/me/project"
-								value={root}
-								onChange={(e) => setRoot(e.target.value)}
-							/>
-						</label>
-						<div className="row">
-							<label>
-								File from project or Git root
-								<input
-									placeholder="src/cart.ts"
-									value={path}
-									onChange={(e) => setPath(e.target.value)}
-								/>
-							</label>
-							<label>
-								Line
-								<input
-									type="number"
-									min="1"
-									value={line}
-									onChange={(e) => setLine(Number(e.target.value))}
-								/>
-							</label>
-						</div>
-						<button type="button" onClick={() => perform(detect)}>
-							Read from Zed
-						</button>
-						<button className="primary" type="submit">
-							Quicksave · Ctrl/⌘ S
-						</button>
-						{current && (
-							<button
-								type="button"
-								onClick={() => perform(() => edit({ nextMove: note || null }))}
-							>
-								Update note
-							</button>
-						)}
-						<p role="status">{message}</p>
-					</fieldset>
-					<Voice
-						current={current}
-						slots={slots}
-						draft={draft}
-						busy={busy}
-						apply={(review) =>
-							perform(async () => {
-								const updated = applyReview(slots, review);
-								await persist(updated);
-								setDrafts({ ...drafts, [review.id]: review.text });
-								return "Transcript applied";
-							})
-						}
-					/>
-					<fieldset disabled={busy}>
-						{current && (
-							<section>
-								<label>
-									Slot title
-									<input
-										value={title}
-										onChange={(e) => setTitle(e.target.value)}
-									/>
-								</label>
-								<button
-									type="button"
-									onClick={() =>
-										perform(() => edit({ title: title.trim() || null }))
-									}
-								>
-									Rename
-								</button>
-								<Workspace
-									key={current.id}
-									slot={current}
-									open={(path, line) =>
-										perform(() =>
-											invoke<string>("resume", {
-												root: current.projectRoot,
-												active: { path, line },
-											}),
-										)
-									}
-								/>
-								<Previously
-									key={current.id}
-									current={current}
-									update={(clue) => perform(() => edit({ clue }))}
-								/>
-								<button type="button" onClick={() => perform(remove)}>
-									Delete slot
-								</button>
-							</section>
-						)}
-					</fieldset>
-					{current && <Share key={current.id} slot={current} />}
-				</form>
-				<aside>
-					<h2>Save slots</h2>
-					{!slots.length && <p>Your first quicksave will appear here.</p>}
+			<aside>
+				<header>
+					<button
+						type="submit"
+						className="quick"
+						disabled={busy}
+						form="capture"
+					>
+						＋ New <kbd>Ctrl+S</kbd>
+					</button>
+				</header>
+				<div className="bank">
 					{slots.map((s, i) => (
 						<button
 							type="button"
@@ -377,21 +318,226 @@ function App() {
 								}
 							}}
 						>
-							<b>Next Move · {s.nextMove || "Add a note"}</b>
-							<small>
-								Slot {slots.length - i} ·{" "}
-								{new Date(s.timestamp).toLocaleString()}
-							</small>
-							<b>{s.title || s.projectRoot.split("/").pop()}</b>
-							<small>
-								Last open ·{" "}
-								{s.active ? `${s.active.path}:${s.active.line}` : "No file"}
-							</small>
-							{s.branch ?? s.head?.slice(0, 8) ?? "Local folder"} ·{" "}
-							{s.changed.length + s.untracked.length} changed
+							<time>{age(s.timestamp, now)}</time>
+							<b>
+								{s.title || s.projectRoot.split("/").pop() || s.projectRoot}
+							</b>
+							<span>{draft(s) || s.active?.path || " "}</span>
 						</button>
 					))}
-				</aside>
+				</div>
+			</aside>
+			<div className="stage">
+				<fieldset disabled={busy}>
+					<header className="toolbar">
+						{current && (
+							<>
+								<button
+									className="path"
+									type="button"
+									aria-label="Edit location"
+									aria-expanded={expanded}
+									onClick={() => {
+										setPanel("");
+										setEditing(!editing);
+									}}
+								>
+									<code>
+										{active
+											? `${active.path}:${active.line}`
+											: current.projectRoot}
+									</code>
+								</button>
+								{(current.branch || current.head) && (
+									<span className="branch">
+										·{" "}
+										{current.branch || <code>{current.head?.slice(0, 7)}</code>}
+									</span>
+								)}
+								<button
+									type="button"
+									className={drift ? "drift" : ""}
+									aria-expanded={panel === "Files"}
+									onClick={() => toggle("Files")}
+								>
+									{drift || "Files"}
+								</button>
+							</>
+						)}
+						<nav>
+							{(current ? ["Voice", "Clue", "Share"] : ["Voice"]).map(
+								(name) => (
+									<button
+										key={name}
+										type="button"
+										aria-expanded={panel === name}
+										onClick={() => toggle(name)}
+									>
+										{name === "Voice" && recording ? "Recording…" : name}
+									</button>
+								),
+							)}
+							{current && (
+								<button type="button" onClick={() => perform(remove)}>
+									Delete
+								</button>
+							)}
+							{active && (
+								<button
+									className="primary"
+									type="button"
+									title="Resume in Zed"
+									onClick={
+										stale
+											? revealWorkspace
+											: () => open(active.path, active.line)
+									}
+								>
+									{stale ? "Locate file" : "Resume"}
+								</button>
+							)}
+						</nav>
+					</header>
+					<form
+						id="capture"
+						ref={form}
+						onSubmit={(e) => {
+							e.preventDefault();
+							gate(performance.now(), async () => {
+								await perform(save);
+							});
+						}}
+					>
+						<div className="writing">
+							{current && (
+								<input
+									className="title"
+									aria-label="Slot title"
+									value={title}
+									placeholder="Untitled"
+									onChange={(e) => setTitle(e.target.value)}
+								/>
+							)}
+							<textarea
+								ref={noteField}
+								rows={1}
+								aria-label="Note"
+								value={note}
+								placeholder="What are you trying next?"
+								onChange={(e) => {
+									setMessage("");
+									setDrafts({ ...drafts, [selected]: e.target.value });
+								}}
+							/>
+							{current?.clue && (
+								<blockquote>
+									{current.clue.excerpt} — {current.clue.agent}
+								</blockquote>
+							)}
+							{dirty && (
+								<button
+									type="button"
+									onClick={() =>
+										perform(() =>
+											edit({
+												title: title.trim() || null,
+												nextMove: note || null,
+											}),
+										)
+									}
+								>
+									Save
+								</button>
+							)}
+							<p role="status">{message}</p>
+						</div>
+						<div
+							className="coordinates"
+							id="coordinates"
+							hidden={!expanded}
+							onInvalid={() => setEditing(true)}
+						>
+							<label>
+								Project
+								<input
+									required
+									placeholder="/home/me/project"
+									value={root}
+									onChange={(e) => setRoot(e.target.value)}
+								/>
+							</label>
+							<label>
+								File
+								<input
+									placeholder="src/cart.ts"
+									value={path}
+									onChange={(e) => setPath(e.target.value)}
+								/>
+							</label>
+							<label>
+								Line
+								<input
+									type="number"
+									min="1"
+									value={line}
+									onChange={(e) => setLine(Number(e.target.value))}
+								/>
+							</label>
+							<div className="row">
+								<button type="button" onClick={() => perform(detect)}>
+									Read from Zed
+								</button>
+								<button className={active ? "" : "primary"} type="submit">
+									Quicksave
+								</button>
+							</div>
+						</div>
+					</form>
+				</fieldset>
+
+				{current && (
+					<fieldset disabled={busy}>
+						<Workspace
+							key={current.id}
+							slot={current}
+							open={open}
+							visible={panel === "Files"}
+							onDrift={setDrift}
+							onStale={setStale}
+						/>
+					</fieldset>
+				)}
+				<div hidden={panel !== "Voice"}>
+					<Voice
+						onRecording={setRecording}
+						current={current}
+						slots={slots}
+						draft={draft}
+						busy={busy}
+						apply={(review) =>
+							perform(async () => {
+								const updated = applyReview(slots, review);
+								await persist(updated);
+								setDrafts({ ...drafts, [review.id]: review.text });
+								return "Transcript applied";
+							})
+						}
+					/>
+				</div>
+				{current && (
+					<>
+						<fieldset hidden={panel !== "Clue"} disabled={busy}>
+							<Previously
+								key={current.id}
+								current={current}
+								update={(clue) => perform(() => edit({ clue }))}
+							/>
+						</fieldset>
+						<div hidden={panel !== "Share"}>
+							<Share key={current.id} slot={current} />
+						</div>
+					</>
+				)}
 			</div>
 		</main>
 	);
